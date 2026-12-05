@@ -50,6 +50,8 @@ test("structured data describes the person and the awards", () => {
 		const person = schema["@graph"].find((item) => item["@type"] === "Person");
 		assert.equal(profile.mainEntity["@id"], "https://sayori.org/#person");
 		assert.equal(profile.inLanguage, locale.htmlLang);
+		assert.equal(Object.hasOwn(profile, "dateModified"), false, `${locale.id}: asOf is not a verified modification timestamp`);
+		assert.match(html, /<p class="hud-asof">[^<]*\b\d{4}(?:-(?:0[1-9]|1[0-2]))?\b[^<]*<\/p>/, `${locale.id}: keep the visible snapshot date`);
 		assert.equal(person.name, "Amiya_desi");
 		assert.equal(person.award.length, 4);
 		assert.ok(person.sameAs.includes("https://github.com/Amiyadesi"));

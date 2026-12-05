@@ -174,7 +174,7 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 				url: canonical,
 				description: text.meta.description,
 				inLanguage: locale.htmlLang,
-				dateModified: data.asOf,
+				// asOf is a year/month snapshot, not a verified profile modification timestamp.
 				mainEntity: { "@id": "https://sayori.org/#person" },
 			},
 			{

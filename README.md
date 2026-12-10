@@ -6,7 +6,7 @@
 - [创作自由宣言](https://sayori.org/manifesto/) · [繁體中文](https://sayori.org/zh-hant/manifesto/) · [English](https://sayori.org/en/manifesto/)
 - [Project 34：她的空间](https://sayori.org/?paper=0617) · [博客](https://blog.sayori.org/)
 
-网站用静态 HTML、CSS 和浏览器 JavaScript 构建，部署于 Cloudflare Pages。Project 34 只在进入时加载 Three.js。
+网站用静态 HTML、CSS 和浏览器 JavaScript 构建，部署于 Cloudflare Pages。Project 34 是仅在进入时加载的 2D 桌面游戏。
 
 ## 本地运行
 

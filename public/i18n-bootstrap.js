@@ -116,19 +116,7 @@
 	document.documentElement.lang = language === "zh-Hans" ? "zh-CN" : language;
 	document.documentElement.dataset.sayoriCurrentLanguage = language;
 	try {
-		if (new URLSearchParams(search).get("paper") === "0617") {
-			const root = document.documentElement;
-            const referrer = document.referrer ? new URL(document.referrer) : null;
-            const fromWorld = referrer && /(^|\.)sayori\.org$/.test(referrer.hostname) && referrer.searchParams.get('paper') === '0617';
-            const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload' && document.cookie.includes('p34_world_v1=');
-            root.dataset.p34Entry = fromWorld || reload ? 'quiet' : 'morph';
-            if (root.dataset.p34Entry === 'quiet') root.classList.add('p34-world');
-            const worldStyle = document.createElement("link");
-            worldStyle.rel = "stylesheet";
-            worldStyle.href = "/p34-luminous.css?v=20261104-flow"; worldStyle.dataset.p34LuminousStyle = "";
-            worldStyle.dataset.p34LivingStyle = "";
-            document.head.append(worldStyle);
-		} else if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).searchParams.get('paper') === '0617') {
+		if (new URLSearchParams(search).get("paper") !== "0617" && document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).searchParams.get('paper') === '0617') {
 			const travel = document.createElement('style');
 			travel.textContent = '@view-transition{navigation:auto}html::view-transition-old(root),html::view-transition-new(root){animation-duration:180ms}@media(prefers-reduced-motion:reduce){html::view-transition-old(root),html::view-transition-new(root){animation-duration:0ms}}';
 			document.head.append(travel);

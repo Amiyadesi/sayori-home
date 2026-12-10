@@ -2,7 +2,17 @@
 <html lang="ko" data-sayori-analytics-site="home">
 	<head>
 		<meta charset="utf-8" />
-		<script src="/p34-entry.js?v=20261126-playable"></script>
+		<script data-p34-entry>(() => {
+  if (new URLSearchParams(location.search).get('paper') !== '0617') return;
+  document.documentElement.dataset.p34 = 'desk';
+  window.addEventListener('p34:entry-error', () => {
+    const notice = document.createElement('p');
+    notice.setAttribute('role', 'alert');
+    notice.textContent = '她的空间没能打开，请刷新重试。原网页仍可使用。';
+    document.body.prepend(notice);
+  });
+})();
+</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="theme-color" content="#a8d4e6" />
 		<meta name="description" content="Amiya_desi의 작품과 프로젝트 기록, 공개 노트를 모은 개인 사이트입니다." />
@@ -15,7 +25,7 @@
 		<link rel="sitemap" href="https://sayori.org/sitemap.xml" />
 		<link rel="alternate" type="text/plain" title="llms.txt · Amiya의 책상" href="https://sayori.org/llms.txt" />
 		<link rel="preload" as="image" href="/assets/generated/sayori-lineart-512.webp?v=20260807-perf" imagesrcset="/assets/generated/sayori-lineart-256.webp?v=20260807-perf 256w, /assets/generated/sayori-lineart-512.webp?v=20260807-perf 512w, /assets/generated/sayori-lineart.webp 1024w" imagesizes="(max-width: 900px) 118px, 232px" type="image/webp" fetchpriority="high" />
-		<script src="/i18n-bootstrap.js?v=20261123-home9"></script>
+		<script src="/i18n-bootstrap.js?v=20261210-desk"></script>
 		<style>html[data-sayori-i18n-pending] body{visibility:hidden}</style>
 		<script defer src="/i18n-router.js?v=20261123-home9"></script>
 		<meta property="og:site_name" content="Amiya의 책상" />
@@ -569,6 +579,6 @@
 		<script defer src="/script.notebook.js?v=20261123-home9"></script>
 		<script defer src="/analytics.notebook.js?v=20261121-first-party"></script>
 		<script defer src="/umami.notebook.js?v=20260807-perf2"></script>
-	<script type="module" src="/paper-trace.js?v=20261126-playable"></script>
+	<script type="module" src="/paper-trace.js?v=20261210-desk"></script>
 	</body>
 </html>

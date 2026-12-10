@@ -4,6 +4,14 @@ import { fileURLToPath } from 'node:url';
 
 export const SHARED_P34_FILES = [
   'p34-entry.js',
+  'p34-desk.js',
+  'p34-desk.css',
+  'p34-desk-script.js',
+  'p34-desk-memory.js',
+  'p34-desk-ui.js',
+  'p34-desk-breakout.js',
+  'p34-desk-tty.js',
+  'p34-desk-fx.js',
   'p34-script.js',
   'p34-guestbook.js',
   'p34-space.js',

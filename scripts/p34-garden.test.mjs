@@ -9,7 +9,6 @@ import { POOL, inPool, skyFromHour, entrySpawn, stepUnseenProp, dailyNote } from
 import { addResidents, stepWaterSkimmer } from '../public/p34-residents.js';
 import { deepConfig, deepCrossing, stepDraftFlight } from '../public/p34-deep.js';
 import { createWorldAudio } from '../public/p34-audio.js';
-import { readMemory } from '../public/p34-desk-memory.js';
 
 test('garden preferences round-trip, migrate old v2 saves and reject invalid boundary values', () => {
   const fresh = newJourney();
@@ -100,20 +99,22 @@ test('water and every pentatonic chime are silent-safe without an AudioContext',
   for (const tone of [0, 1, 2]) audio.playInteraction('chime', tone);
 });
 
-test('normal visitors get no trace or import; returning traces use validated save data and fixed text', async () => {
+test('normal visitors get no trace or import; returning traces use validated save data and fixed text', () => {
   const source = fs.readFileSync(new URL('../public/p34-home-echo.js', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /world3d|p34-space|three|innerHTML/);
-  for (const [cookie, expected, imports] of [
-    ['', undefined, 0],
-    ['p34_desk_v1=%zz', undefined, 1],
-    ['p34_desk_v1=v1.1.8.seen.0', '她在等第 18 版', 1],
-    ['p34_desk_v1=v1.1.4.retort.0', '别再进来了', 1],
+  assert.doesNotMatch(source, /import\(/);
+  for (const [cookie, expected] of [
+    ['', undefined],
+    ['p34_desk_v1=%zz', undefined],
+    ['p34_desk_v1=v1.1.8.seen.0', '她在等第 18 版'],
+    ['p34_desk_v1=v1.1.4.retort.0', '别再进来了'],
+    ['p34_desk_v2=v2.1.16.sealed.0.0.0', '那一版还封在琥珀里'],
+    ['p34_desk_v2=v2.1.512.enough.0.0.1', '别再进来了'],
   ]) {
-    let calls = 0; const paper = { dataset: {} };
+    const paper = { dataset: {} };
     const document = { get cookie() { return cookie; }, set cookie(_) { assert.fail('Passive home wrote a cookie'); }, querySelector() { return paper; } };
-    vm.runInNewContext(source.replace(/import\('\.\/p34-desk-memory\.js\?v=[^']+'\)/, "loadMemory()"), { URLSearchParams, location: { search: '' }, document, console, window: { addEventListener() {} }, loadMemory: () => { calls++; return Promise.resolve({ readMemory }); } });
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(calls, imports); assert.equal(paper.title, expected);
+    vm.runInNewContext(source, { URLSearchParams, location: { search: '' }, document, console, window: { addEventListener() {} } });
+    assert.equal(paper.title, expected);
   }
   const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('class="desk-odd-object" href="/?paper=0617"'));

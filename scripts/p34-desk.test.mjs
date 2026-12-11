@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAY, DETAILS } from '../public/p34-desk-script.js';
-import { freshMemory, readMemory, serializeMemory, cookieDomain, recordEnding, FLAG } from '../public/p34-desk-memory.js';
+import { SAY, DISCOVERIES, CARDS, ENDINGS, SYSTEM } from '../public/p34-desk-script.js';
+import { freshMemory, readMemory, serializeMemory, cookieDomain, recordEnding, addFound, FLAG } from '../public/p34-desk-memory.js';
 import { runCommand } from '../public/p34-desk-tty.js';
-import { classifyIntent, mountDesk } from '../public/p34-desk.js';
+import { cardsFor, mountDesk } from '../public/p34-desk.js';
+import { hintTier, parseRun } from '../public/p34-desk-shell.js';
+import { strutAngle } from '../public/p34-desk-backstage.js';
+import { beamHit, bubblePosition, distanceToRect } from '../public/p34-desk-dodge.js';
 
 test('her lines never end in a full stop and the cross-world hint is exact', () => {
   function check(value) {
@@ -11,18 +14,33 @@ test('her lines never end in a full stop and the cross-world hint is exact', () 
     else if (Array.isArray(value)) value.forEach(check);
     else if (value && typeof value === 'object') Object.values(value).forEach(check);
   }
-  check(SAY);
+  check(SAY); check(DISCOVERIES); check(CARDS);
+  assert.equal(SAY.backstage.forgiven, '哼……算了，这次就原谅你吧……下不为例');
+  assert.equal(SYSTEM.tips.tap, '提示：慢慢点铜圈两下，然后别动。');
+  assert.deepEqual(SAY.enough.lines, ['所以你费劲心思玩到这里，终于就是想看到我这样吗', '你这家伙可真有意思', '既然你这么喜欢玩，那你就玩个够吧！']);
   assert.equal(SAY.talk.chimes, '去那边那个空旷庭院时，照这个顺序敲右边的铜风铃：3 - 1 - 5 - 2');
+  assert.equal(new Set(DISCOVERIES.map(item => item.id)).size, 30);
+  assert.equal(new Set(Object.keys(ENDINGS)).size, 10);
+  for (const card of CARDS) assert.ok(SAY.talk.cards[card.id]);
 });
 
 test('memory validates, round-trips and records bits without mutation', () => {
   const fresh = freshMemory(), saved = recordEnding(fresh, 'seen', FLAG.pulledNo | FLAG.still);
   assert.deepEqual(fresh, freshMemory());
-  assert.deepEqual(readMemory(`other=1; p34_desk_v1=${serializeMemory(saved)}`).memory, saved);
-  assert.deepEqual(saved, { v: 1, runs: 1, endings: 8, last: 'seen', flags: 33 });
-  for (const value of ['%zz', 'v2.1.8.seen.0', 'v1.-1.0..0', 'v1.1.0.seen.0', 'v1.1.99..0']) {
-    const result = readMemory(`p34_desk_v1=${value}`); assert.ok(result.error); assert.deepEqual(result.memory, freshMemory());
+  assert.deepEqual(readMemory(`other=1; p34_desk_v2=${serializeMemory(saved)}`).memory, saved);
+  assert.deepEqual(saved, { v: 2, runs: 1, endings: 8, last: 'seen', flags: 33, found: 0, grudge: 0 });
+  assert.deepEqual(readMemory('p34_desk_v1=v1.1.4.retort.3').memory, { v: 2, runs: 1, endings: 4, last: 'retort', flags: 3, found: 0, grudge: 1 });
+  assert.equal(recordEnding({ ...fresh, grudge: 1 }, 'tourist', 0).grudge, 1);
+  assert.equal(recordEnding({ ...fresh, grudge: 1 }, 'seen', 0).grudge, 0);
+  assert.equal(recordEnding({ ...fresh, grudge: 1 }, 'forgiven', 0).grudge, 0);
+  assert.equal(recordEnding({ ...fresh, grudge: 1 }, 'lamp', 0).grudge, 0);
+  assert.equal(recordEnding(fresh, 'retort', 0).grudge, 1);
+  assert.equal(recordEnding(fresh, 'enough', 0).grudge, 1);
+  assert.equal(addFound(fresh, 8).found, 8); assert.equal(fresh.found, 0);
+  for (const value of ['%zz', 'v2.1.8.seen.0', 'v2.-1.0..0.0.0', 'v2.1.0.seen.0.0.0', 'v2.1.1024..0.0.0', 'v2.1.0..0.1073741824.0', 'v2.1.0..4096.0.0', 'v2.1.0..0.0.2']) {
+    const result = readMemory(`p34_desk_v2=${value}`); assert.ok(result.error); assert.deepEqual(result.memory, freshMemory());
   }
+  assert.ok(readMemory('p34_desk_v2=broken; p34_desk_v1=v1.1.8.seen.0').error);
   assert.equal(cookieDomain('sayori.org'), '.sayori.org');
   assert.equal(cookieDomain('blog.sayori.org'), '.sayori.org');
   assert.equal(cookieDomain('notsayori.org'), '');
@@ -40,13 +58,68 @@ test('terminal commands respect phase and keep secrets virtual', () => {
   assert.equal(runCommand('chmod +w brick.exe', ctx).effect, undefined);
   assert.equal(runCommand('chmod +w brick.exe', { ...ctx, amberPid: true }).effect, 'meltAmber');
   assert.equal(runCommand('kill 1704', { ...ctx, gamePid: true }).effect, 'respawnBrick');
+  assert.equal(runCommand('run brick.exe', { ...ctx, folderOpen: true, phase: 'crossroads' }).effect, 'launch');
+  assert.equal(runCommand('run brick.exe', { ...ctx, folderOpen: true, phase: 'amber' }).effect, undefined);
+  assert.equal(runCommand('kill 2101', { ...ctx, phase: 'glass', popupPids: ['2101'] }).effect, 'killPopup');
+  assert.equal(runCommand('kill 2101', { ...ctx, phase: 'glass', popupPids: [2101] }).arg, '2101');
+  assert.match(runCommand('ps', { ...ctx, phase: 'glass', popupPids: [2101, 2110] }).lines.map(row => row.text).join('\n'), /2101 popup[\s\S]*2110 popup/);
+  assert.match(runCommand('kill 2102', { ...ctx, phase: 'glass', popupPids: [2101] }).lines[0].text, /No such process/);
+  assert.equal(runCommand('kill 2101', { ...ctx, popupPids: ['2101'] }).effect, undefined);
+  for (const [command, id] of [['sudo x', 'sudo'], ['rm -rf x', 'rmrf'], ['kill 1', 'killHer'], ['flip', 'flip']]) {
+    assert.equal(runCommand(command, ctx).discover, id);
+    const bit = 2 ** DISCOVERIES.findIndex(item => item.id === id);
+    assert.deepEqual(runCommand(command, { ...ctx, found: bit }).her, SAY.tty[id]);
+  }
+  assert.match(runCommand('cat do_not_open/v9', ctx).lines[0].text, /permission denied/);
+  assert.deepEqual(runCommand('cat do_not_open/v9', { ...ctx, foundCount: 20 }).lines.map(row => row.text), SAY.oldVersions);
   assert.ok(runCommand('rm -rf x', ctx).retype);
   assert.match(runCommand('nonsense', ctx).lines[0].text, /command not found/);
 });
 
-test('intent priority distinguishes critique from mock and matches details', () => {
-  for (const [text, intent] of [['0617-still', 'still'], ['3-1-5-2', 'chimes'], ['没人看就别做了吧', 'mock'], ['第二关有点难', 'critique'], ['好玩', 'praise']]) assert.equal(classifyIntent(text).intent, intent);
-  for (const detail of DETAILS) assert.equal(classifyIntent(detail.line).detail, detail.id);
+test('hint tiers advance in order by time or failure count', () => {
+  assert.equal(hintTier(0, 0), 0); assert.equal(hintTier(10000, 0), 1); assert.equal(hintTier(20000, 0), 2); assert.equal(hintTier(32000, 0), 3);
+  assert.equal(hintTier(0, 2), 1); assert.equal(hintTier(0, 4), 2); assert.equal(hintTier(0, 6), 3);
+  assert.equal(hintTier(0, 6, [10000, 20000, 32000], [2, 8, 6]), 1);
+});
+
+test('cards only include earned flags, with red pen last and at most eight', () => {
+  assert.deepEqual(cardsFor({ unscrewed: true, scale: true }).map(card => card.id), ['unscrew', 'scale', 'redPen']);
+  assert.equal(cardsFor(Object.fromEntries(CARDS.map(card => [card.flag, true]))).length, 8);
+  assert.equal(cardsFor({}).at(-1).id, 'redPen');
+});
+
+test('run dialog recognises supported commands only', () => {
+  assert.equal(parseRun(' 0617-still '), 'still');
+  assert.equal(parseRun('3 - 1 - 5 - 2'), 'chimes');
+  assert.equal(parseRun('brick.exe'), 'brick');
+  assert.equal(parseRun('toString'), '');
+});
+
+test('strut geometry and return-button proximity use screen distances', () => {
+  assert.equal(strutAngle(180, 100, 180, 500), 0);
+  assert.ok(Math.abs(strutAngle(500 + 400 * Math.sin(-6 * Math.PI / 180), 500 - 400 * Math.cos(-6 * Math.PI / 180), 500, 500) + 6) < .001);
+  const rect = { left: 100, top: 100, right: 200, bottom: 150 };
+  assert.equal(distanceToRect(150, 125, rect), 0);
+  assert.equal(distanceToRect(76, 125, rect), 24);
+  assert.equal(distanceToRect(97, 96, rect), 5);
+});
+
+test('aimed beams hit only points on the fired part of the line', () => {
+  const beam = { x0: 100, y0: 100, slope: 0, dir: 1 };
+  assert.equal(beamHit(120, 100, beam, 150), true);
+  assert.equal(beamHit(120, 140, beam, 150), false);
+  assert.equal(beamHit(160, 100, beam, 150), false);
+  assert.equal(beamHit(200, 130, { ...beam, slope: .3, dir: -1 }, 150), true);
+});
+
+test('bubble placement avoids expanded windows and falls back to the least covered pick', () => {
+  const window = { left: 100, top: 100, right: 300, bottom: 300 };
+  const values = [0.5, 0.5, 0, 0], random = () => values.shift();
+  assert.deepEqual(bubblePosition(400, 400, [window], random), { x: 45, y: 80 });
+  let calls = 0;
+  const covered = bubblePosition(400, 400, [{ left: 0, top: 0, right: 400, bottom: 400 }], () => (++calls <= 2 ? 0.5 : 0));
+  assert.equal(calls, 40);
+  assert.deepEqual(covered, { x: 45, y: 80 });
 });
 
 test('mount without the gate requires no document', async () => {

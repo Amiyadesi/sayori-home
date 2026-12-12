@@ -505,6 +505,132 @@
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/social/" />
 	</url>
 	<url>
+		<loc>https://sayori.org/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
+		<loc>https://sayori.org/zh-hant/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
+		<loc>https://sayori.org/en/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
+		<loc>https://sayori.org/ja/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
+		<loc>https://sayori.org/fr/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
+		<loc>https://sayori.org/ko/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
+		<loc>https://sayori.org/es/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
+		<loc>https://sayori.org/de/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
+		<loc>https://sayori.org/pt-br/games/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/games/" />
+		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/games/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/games/" />
+		<xhtml:link rel="alternate" hreflang="ja" href="https://sayori.org/ja/games/" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://sayori.org/fr/games/" />
+		<xhtml:link rel="alternate" hreflang="ko" href="https://sayori.org/ko/games/" />
+		<xhtml:link rel="alternate" hreflang="es" href="https://sayori.org/es/games/" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://sayori.org/de/games/" />
+		<xhtml:link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/games/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://sayori.org/games/" />
+	</url>
+	<url>
 		<loc>https://sayori.org/tools/</loc>
 		<lastmod>2026-07-31</lastmod>
 	</url>
@@ -514,7 +640,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />
@@ -528,7 +654,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/zh-hant/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />
@@ -542,7 +668,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/en/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />
@@ -556,7 +682,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/ja/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />
@@ -570,7 +696,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/fr/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />
@@ -584,7 +710,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/ko/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />
@@ -598,7 +724,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/es/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />
@@ -612,7 +738,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/de/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />
@@ -626,7 +752,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/pt-br/resume/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/resume/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/resume/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/resume/" />

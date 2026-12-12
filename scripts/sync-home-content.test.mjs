@@ -16,7 +16,7 @@ try {
 	fs.mkdirSync(path.dirname(scriptDest), { recursive: true });
 	fs.copyFileSync(scriptPath, scriptDest);
 	for (const file of [
-		"render-home-page.mjs", "home-page.html", "render-about-page.mjs",
+		"render-games-page.mjs", "render-home-page.mjs", "home-page.html", "render-about-page.mjs",
 		"render-services-page.mjs", "services-content.mjs", "services-page.html",
 		"render-social-page.mjs", "social-page.html", "resume-content.mjs", "render-resume-page.mjs", "resume-page.html",
 	]) {

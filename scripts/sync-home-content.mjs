@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderGamesPage } from "./render-games-page.mjs";
 import { renderHomePage } from "./render-home-page.mjs";
 import { renderAboutPage } from "./render-about-page.mjs";
 import { renderServicesPage } from "./render-services-page.mjs";
@@ -88,6 +89,7 @@ function main() {
 	syncSponsorAssets();
 	writeResumePages();
 	writeLandingPages();
+	writeGamesPages();
 
 	console.log(
 		"[sync-home-content] content/home and content/assets/sponsor -> sayori-home/public/assets",
@@ -97,6 +99,19 @@ function main() {
 function readData(kind, lang) {
 	const file = path.join(dataRoot, `${kind}-${lang}.json`);
 	return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+}
+
+function writeGamesPages() {
+	// Keep the checked-in editions when building with an older content checkout.
+	if (!fs.existsSync(path.join(sourceRoot, "games.json"))) return;
+	const catalog = readJson("games.json");
+	for (const locale of RESUME_LOCALES) {
+		const feature = readData("home", locale.file).surface.feature;
+		const output = path.join(homeRoot, "public", locale.base, "games");
+		const html = renderGamesPage(locale, catalog, feature, toTraditional);
+		fs.mkdirSync(output, { recursive: true });
+		fs.writeFileSync(path.join(output, "index.html"), html);
+	}
 }
 
 function writeLandingPages() {

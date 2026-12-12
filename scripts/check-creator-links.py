@@ -33,7 +33,7 @@ def sources(home, blog):
     for edition in sorted((home / "assets/data").glob("home-*.json")):
         locale = edition.stem.removeprefix("home-")
         prefix = "" if locale == "zh" else locale + "/"
-        for page in ("", "about/", "services/", "resume/", "social/"):
+        for page in ("", "about/", "services/", "resume/", "social/", "games/"):
             yield "https://sayori.org/" + prefix + page, home / prefix / page / "index.html"
         base = blog / prefix
         for page in ("", "archive/", "essays/", "privacy/"):

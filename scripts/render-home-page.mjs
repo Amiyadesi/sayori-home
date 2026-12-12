@@ -6,7 +6,7 @@ const origin = "https://sayori.org";
 const blog = "https://blog.sayori.org";
 const home = ({ base }) => base ? "/" + base + "/" : "/";
 const gameUrl = "https://amiya-desi.itch.io/watchkeeper";
-const gamesUrl = "https://amiya-desi.itch.io/";
+const itchProfile = "https://amiya-desi.itch.io/";
 const sourceUrl = "https://github.com/Amiyadesi/enhance_save_system";
 
 function escape(value) {
@@ -24,7 +24,7 @@ function localUrl(href, locale) {
 		return blog + (locale.derived ? "/zh-hant/" : "/en/") + "guestbook/";
 	}
 	if (url.origin !== origin) return url.href;
-	const prefix = /^\/(about|services|social|resume)\//.test(url.pathname) ? home(locale) : "/";
+	const prefix = /^\/(about|services|social|resume|games)\//.test(url.pathname) ? home(locale) : "/";
 	return prefix + url.pathname.slice(1) + url.search + url.hash;
 }
 
@@ -62,7 +62,7 @@ function structuredData({ locale, canonical, meta, links }) {
 		"@context": "https://schema.org",
 		"@graph": [
 			{ "@type": "Person", ...person, name, alternateName: "Amiya", url: origin + "/", email: address,
-				sameAs: ["https://github.com/Amiyadesi", gamesUrl, blog + "/", "https://space.bilibili.com/3546919890585725",
+				sameAs: ["https://github.com/Amiyadesi", itchProfile, blog + "/", "https://space.bilibili.com/3546919890585725",
 					"https://www.youtube.com/@Amiya_desi", "https://x.com/amiyadesiwa", "https://www.nodeloc.com/u/amiya_desi/summary"],
 				knowsAbout: ["Godot", "Game development", "Open source", "Web publishing"] },
 			{ "@type": ["Organization", "Brand"], ...id("brand"), name, alternateName: ["Amiya's Desk", "Amiya的书桌"],
@@ -87,6 +87,7 @@ export function renderHomePage(locale, config, terminal, gate) {
 	const path = home(locale);
 	const canonical = origin + path;
 	const journalUrl = blog + path + "posts/osgj-finished/";
+	const gamesUrl = path + "games/";
 	const resumeUrl = path + "resume/";
 	const contactUrl = path + "about/#contact";
 	const local = item => ({ ...item, href: localUrl(item.action === "services" ? "/services/" : item.href, locale) });

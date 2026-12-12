@@ -1,0 +1,146 @@
+:root {
+	--paper: #fdfcf7;
+	--ink: #20343c;
+	--teal: #1c5261;
+	--red: #983f42;
+	--line: #cdcec4;
+	--edge: clamp(18px, 6vw, 76px);
+	background: #a8d4e6;
+	color: var(--ink);
+	font: 100%/1.6 "LXGW WenKai GB Screen", "PingFang SC", system-ui, sans-serif;
+	overflow-wrap: anywhere;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+	max-width: 72rem;
+	margin: 1.5rem auto;
+	padding: .7rem var(--edge) 1.4rem;
+	background: linear-gradient(90deg, transparent calc(var(--edge) * .56), #d9707080 0 calc(var(--edge) * .56 + 1px), transparent 0), var(--paper);
+	box-shadow: 0 .3rem 1.5rem #364c5626;
+}
+h1, h2, p { margin: 0; }
+h1, h2 { line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
+h1 { font-size: clamp(1.85rem, 4.2vw, 3.2rem); margin-bottom: .23em; }
+h2 { font-size: clamp(1.38rem, 2.1vw, 1.68rem); margin-bottom: .3em; }
+a, button, summary, body .sayori-language-select {
+	color: var(--teal);
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	max-width: 100%;
+	gap: .44rem;
+	cursor: pointer;
+	text-underline-offset: .26em;
+	text-decoration-thickness: 1px;
+}
+a:hover { color: var(--red); text-decoration-thickness: 2px; }
+:focus-visible, body .sayori-language-select:focus-visible { outline: 3px solid #9f3240; outline-offset: 3px; }
+header, footer, .filters, .links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .3rem 1.25rem;
+	font-weight: 600;
+}
+header { gap: .1rem .5rem; border-bottom: 1px solid var(--line); justify-content: space-between; }
+header .sayori-language-select { field-sizing: content; }
+header > a { font-size: 1.13rem; text-decoration: none; }
+header > a span { font-size: 1.38rem; }
+header summary { display: list-item; line-height: 2.75; }
+header nav a { margin-right: .8em; }
+footer { margin-top: 2.2rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+.opening { margin-top: clamp(1rem, 2.2vw, 1.8rem); }
+@media (min-width: 56rem) {
+	.opening {
+		padding-right: 9rem;
+		background: url("/assets/generated/sayori-lineart-256.webp") right 0 bottom -.85rem / 12rem no-repeat;
+		min-height: 6.5rem;
+	}
+}
+.intro { font-size: 1.07rem; max-width: 76ch; color: #48545a; text-wrap: balance; }
+.filters { margin-top: 1.2rem; gap: .3rem .55rem; }
+button {
+	font: inherit;
+	padding: .35rem .8rem;
+	background: transparent;
+	border: 0;
+	border-bottom: 3px solid transparent;
+}
+button[aria-pressed="true"] { color: var(--red); border-color: currentColor; }
+button:hover { background: #edf0ec; }
+output { margin-left: auto; font: 600 .9rem/1.5 ui-monospace, monospace; color: #566168; }
+.shelf {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 2.2rem clamp(1.5rem, 4vw, 3rem);
+	margin-top: 1rem;
+}
+.game p { text-wrap: pretty; }
+article { position: relative; display: flex; flex-direction: column; scroll-margin-top: 1rem; }
+article:target { outline: 2px dashed var(--red); outline-offset: .5rem; }
+.game { flex-grow: 1; }
+img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	background: #e4eceb;
+	border-radius: 3px;
+}
+.byline { font-size: .91rem; font-weight: 600; color: #526066; margin: .95rem 0 .25rem; }
+.byline span { color: var(--red); font: bold 1rem ui-monospace, monospace; margin-right: .58em; }
+.links { margin-top: 1rem; gap: .35rem 1rem; }
+.play {
+	padding: .4em 1em;
+	background: var(--teal);
+	border-radius: .28rem;
+	color: white;
+	text-decoration: none;
+}
+/* A single tab stop for the still and its action. */
+.play::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 16 / 9; }
+.play:hover { background: #103746; color: white; }
+.play:is(:hover, :focus-visible)::after { outline: 2px solid var(--teal); outline-offset: 3px; }
+@media (min-width: 52rem) {
+	/* When a list has an odd count, set the closing entry across both columns. */
+	article:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) {
+		grid-column: 1 / -1;
+		justify-content: center;
+		padding-left: calc(50% + 1.5rem);
+		min-height: calc(28.125cqw - .84375rem);
+		.game { flex-grow: 0; }
+		.byline { margin-top: 0; }
+		img, .play::after { position: absolute; width: calc(50% - 1.5rem); left: 0; top: 50%; transform: translateY(-50%); }
+	}
+	.shelf { container-type: inline-size; }
+}
+@media (max-width: 72rem) {
+	body { margin: 0 auto; }
+}
+@media (max-width: 45rem) {
+	:root { --edge: max(18px, 5vw, env(safe-area-inset-left), env(safe-area-inset-right)); }
+	body { background: var(--paper); padding-top: max(.35rem, env(safe-area-inset-top)); }
+	.shelf { grid-template-columns: 1fr; gap: 1.85rem; }
+	.intro { font-size: 1rem; }
+	output { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.filters { gap: .2rem .35rem; font-size: .925rem; margin-top: .8rem; }
+	button { padding: .25rem .45rem; }
+	.byline { margin-top: .72rem; }
+	.links { gap: .2rem .8rem; }
+}
+@media (max-width: 23rem) {
+	header > a { font-size: 1rem; }
+	header .sayori-language-select { max-width: 47%; }
+	.filters { column-gap: 0; }
+	button { padding-inline: .25rem; }
+}
+@media (forced-colors: active) {
+	.play, button[aria-pressed="true"] { border: 2px solid ButtonText; }
+}
+/* Leave room for the real button labels while the deferred scripts arrive.
+   Without scripting the bar stays collapsed and all games remain visible. */
+@media (scripting: enabled) {
+	.filters[hidden] { display: flex !important; visibility: hidden; }
+}

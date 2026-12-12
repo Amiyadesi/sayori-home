@@ -19,13 +19,14 @@ test("landing pages show the work, article, source, portfolio and contact before
 		}
 		const urls = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map(([, href]) => new URL(href, "https://sayori.org").href);
 		for (const href of [
-			"https://amiya-desi.itch.io/watchkeeper", "https://amiya-desi.itch.io/",
+			"https://amiya-desi.itch.io/watchkeeper", "https://sayori.org/" + prefix + "games/",
 			"https://github.com/Amiyadesi/enhance_save_system",
 			"https://blog.sayori.org/" + prefix + "posts/osgj-finished/",
 			...["resume/", "about/#contact", "services/"].map(path => "https://sayori.org/" + prefix + path),
 		]) assert.ok(urls.includes(href), locale.file + ": " + href);
 		assert.equal(html.match(/class="service-note service-note-large"/g).length, 8);
 		const graph = schema(html);
+		assert.ok(graph.find(node => node["@type"] === "Person").sameAs.includes("https://amiya-desi.itch.io/"));
 		const page = graph.find(node => node["@type"] === "WebPage");
 		assert.equal(page["@id"], "https://sayori.org/" + prefix + "#webpage");
 		assert.equal(page.inLanguage, locale.htmlLang);

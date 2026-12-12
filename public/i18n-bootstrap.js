@@ -41,7 +41,7 @@
 
 	function pageLanguages(path) {
 		const base = stripLocale(path);
-		return base === "/" || /^\/(?:about|services|social|resume)\/?$/.test(base) ? ALL : null;
+		return base === "/" || /^\/(?:about|services|social|resume|games)\/?$/.test(base) ? ALL : null;
 	}
 
 	function isLocalizedPage(path) {

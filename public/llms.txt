@@ -9,7 +9,7 @@
 - Blog: https://blog.sayori.org/
 - GitHub: https://github.com/Amiyadesi
 - Public contact: me@sayori.org
-- Original language: Chinese. The home, about, services, social, and résumé pages are available in Simplified Chinese (default), Traditional Chinese (/zh-hant/), English (/en/), Japanese (/ja/), French (/fr/), Korean (/ko/), Spanish (/es/), German (/de/), and Brazilian Portuguese (/pt-br/).
+- Original language: Chinese. The home, about, games, services, social, and résumé pages are available in Simplified Chinese (default), Traditional Chinese (/zh-hant/), English (/en/), Japanese (/ja/), French (/fr/), Korean (/ko/), Spanish (/es/), German (/de/), and Brazilian Portuguese (/pt-br/).
 - Site role: personal creator hub for games, tools, writing, and project records
 
 ## Résumé
@@ -18,6 +18,8 @@
 - Collaboration and contact: https://sayori.org/about/#contact
 
 ## Representative projects
+
+- Playable games, source code and development notes: https://sayori.org/games/ · English: https://sayori.org/en/games/
 
 - 守望 / Watchkeeper: a browser puzzle game about visiting an observatory in the future and preserving objects in the present. Touch and keyboard controls.
   https://amiya-desi.itch.io/watchkeeper

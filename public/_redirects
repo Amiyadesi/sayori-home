@@ -97,3 +97,23 @@ https://value.sayori.org/* https://vault.sayori.org/:splat 301
 /de/resume/index.html /de/resume/ 301
 /pt-br/resume /pt-br/resume/ 301
 /pt-br/resume/index.html /pt-br/resume/ 301
+
+# Game catalogues
+/games /games/ 301
+/games/index.html /games/ 301
+/zh-hant/games /zh-hant/games/ 301
+/zh-hant/games/index.html /zh-hant/games/ 301
+/en/games /en/games/ 301
+/en/games/index.html /en/games/ 301
+/ja/games /ja/games/ 301
+/ja/games/index.html /ja/games/ 301
+/fr/games /fr/games/ 301
+/fr/games/index.html /fr/games/ 301
+/ko/games /ko/games/ 301
+/ko/games/index.html /ko/games/ 301
+/es/games /es/games/ 301
+/es/games/index.html /es/games/ 301
+/de/games /de/games/ 301
+/de/games/index.html /de/games/ 301
+/pt-br/games /pt-br/games/ 301
+/pt-br/games/index.html /pt-br/games/ 301

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const corePages = ["", "about/", "services/", "social/"];
+const corePages = ["", "about/", "services/", "social/", "games/"];
 const route = (locale, page) => "/" + (locale.base ? locale.base + "/" : "") + page;
 const url = (locale, page) => "https://sayori.org" + route(locale, page);
 const expectedAlternates = page => Object.fromEntries([

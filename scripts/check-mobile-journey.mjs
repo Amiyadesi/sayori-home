@@ -67,6 +67,13 @@ async function check(lang, width) {
 		await page.locator('.game-links a[href*="osgj-log-1"]').tap();
 		await page.waitForURL(blog + prefix + "posts/osgj-log-1/");
 		await page.waitForSelector("#post-title");
+		await page.locator('.game-links a[href$="/games/"]').tap();
+		await page.waitForURL(home + prefix + "games/");
+		await page.locator('[data-filter="source"]').tap();
+		assert.equal(await page.locator("article:visible").count(), 5);
+		await page.locator('#last-minute-echo a[href*="/posts/after-gmtk/"]').tap();
+		await page.waitForURL(blog + prefix + "posts/after-gmtk/");
+		await page.waitForSelector("#post-title");
 		await page.goto(blog + prefix);
 		await capture("blog");
 		await page.locator('.desk-work-links a[href*="resume/"]').tap();
@@ -77,7 +84,7 @@ async function check(lang, width) {
 		await page.waitForSelector("details#thanks-encourage[open]");
 		assert.equal(page.url(), blog + prefix + "essays/#thanks-encourage");
 		assert.deepEqual(errors, []);
-		console.log(lang, width, "desk → photo → services → retrospective → devlog, blog → portfolio, GMTK → essay OK");
+		console.log(lang, width, "desk → photo → services → retrospective → devlog → source filter → GMTK, blog → portfolio, GMTK → essay OK");
 	} finally {
 		await page.close();
 	}

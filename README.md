@@ -35,7 +35,15 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-可设置 `CHROMIUM_PATH` 使用已有浏览器，截图写入 `output/creator/`
+可设置 `CHROMIUM_PATH` 使用已有浏览器，截图写入 `output/creator/`。如已在相邻目录构建 `sayori-blog/dist`，还可以检查两站的站内链接与手机触控路径
+
+```sh
+python3 scripts/check-creator-links.py
+npx playwright install webkit
+node scripts/check-mobile-journey.mjs
+```
+
+跨站链接检查只依赖 Python 3.9 以上的标准库。WebKit 脚本将截图写入 `output/mobile/`，可通过 `BLOG_DIST` 指向其他本地博客构建目录
 
 ## 贡献与许可
 
@@ -45,3 +53,4 @@ npm run test:browser
 
 - [宣言构建与名册](docs/manifesto-signers.md)
 - [Project 34 开发说明](docs/project-34.md)
+- [创作者首页与跨站浏览器回归](docs/creator-review.md)

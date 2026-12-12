@@ -39,6 +39,42 @@ test("résumé editions point at each other with one canonical URL", () => {
 		const alternates = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((match) => [match[1], match[2]]));
 		assert.deepEqual(alternates, expected, locale.id);
 		assert.match(html, new RegExp(`<meta property="og:locale" content="${locale.ogLocale}"`));
+		const home = read(`public/${locale.base ? locale.base + "/" : ""}index.html`);
+		assert.equal(html.match(/<meta property="og:site_name" content="([^"]+)"/)[1], home.match(/<meta property="og:site_name" content="([^"]+)"/)[1]);
+		assert.equal(html.match(/<meta name="twitter:image:alt" content="([^"]+)"/)[1], html.match(/<meta property="og:image:alt" content="([^"]+)"/)[1]);
+	}
+});
+
+test("the desk, games and blog links preserve the reader's language without scripts", () => {
+	for (const locale of RESUME_LOCALES) {
+		const html = read(pageFile(locale));
+		const home = locale.base ? `/${locale.base}/` : "/";
+		const links = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map(([, href]) => href);
+		assert.equal(links.filter((href) => href === home).length, 2, locale.id);
+		assert.equal(links.filter((href) => href === `${home}games/`).length, 1, locale.id);
+		assert.ok(links.includes(`https://sayori.org${home}`), locale.id);
+		const blog = links.filter((href) => href.startsWith("https://blog.sayori.org/"));
+		assert.ok(blog.includes(`https://blog.sayori.org${home}`), locale.id);
+		assert.ok(blog.some((href) => href.includes("/posts/")), locale.id);
+		assert.ok(blog.every((href) => href.startsWith(`https://blog.sayori.org${home}`)), locale.id);
+	}
+});
+
+test("each direct source link matches its work, including works with no repository", () => {
+	for (const locale of RESUME_LOCALES) {
+		const html = read(pageFile(locale));
+		const files = [...html.matchAll(/<li><a class="file" href="#([^"]+)"[^>]*>[\s\S]*?<span class="file-name">([^<]+)<\/span>.*?<\/a>(.*?)<\/li>/g)];
+		assert.equal(files.length, 10, locale.id);
+		for (const [, id, name, shortcut] of files) {
+			const work = html.split(`id="${id}"`)[1].split("</section>")[0];
+			const repo = work.match(/href="(https:\/\/github.com\/[^"]+)"/)?.[1];
+			assert.equal(shortcut.match(/href="([^"]+)"/)?.[1], repo, `${locale.id} ${id}`);
+			if (repo) assert.ok(shortcut.includes(` · ${name}"`), `${locale.id} ${id}`);
+		}
+		const contact = html.match(/<p class="print-contact">(.*)<\/p>/)[1];
+		for (const href of ["mailto:me@sayori.org", url(locale), "https://github.com/Amiyadesi", "https://amiya-desi.itch.io/"]) {
+			assert.ok(contact.includes(`href="${href}"`), `${locale.id} ${href}`);
+		}
 	}
 });
 
@@ -50,6 +86,8 @@ test("structured data describes the person and the awards", () => {
 		const person = schema["@graph"].find((item) => item["@type"] === "Person");
 		assert.equal(profile.mainEntity["@id"], "https://sayori.org/#person");
 		assert.equal(profile.inLanguage, locale.htmlLang);
+		assert.equal(profile.url, url(locale));
+		assert.deepEqual(profile.significantLink, [new URL("../games/", url(locale)).href, "https://studio.sayori.org/commission"]);
 		assert.equal(Object.hasOwn(profile, "dateModified"), false, `${locale.id}: asOf is not a verified modification timestamp`);
 		assert.match(html, /<p class="hud-asof">[^<]*\b\d{4}(?:-(?:0[1-9]|1[0-2]))?\b[^<]*<\/p>/, `${locale.id}: keep the visible snapshot date`);
 		assert.equal(person.name, "Amiya_desi");

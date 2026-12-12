@@ -3,8 +3,20 @@ import fs from "node:fs";
 import { RESUME_LOCALES } from "./resume-content.mjs";
 
 const template = fs.readFileSync(new URL("./resume-page.html", import.meta.url), "utf8");
-export const RESUME_ASSET_VERSION = "20261123-resume";
+export const RESUME_ASSET_VERSION = "20261212-games";
 const ORIGIN = "https://sayori.org";
+const BLOG = "https://blog.sayori.org";
+const SITE = {
+	zh: ["Amiya 的书桌", "浏览可试玩的游戏"],
+	"zh-hant": ["Amiya 的書桌", "瀏覽可試玩的遊戲"],
+	en: ["Amiya’s Desk", "Browse playable games"],
+	ja: ["Amiya の机", "遊べるゲームを見る"],
+	fr: ["Le bureau d’Amiya", "Voir les jeux jouables"],
+	ko: ["Amiya의 책상", "플레이할 수 있는 게임 보기"],
+	es: ["El escritorio de Amiya", "Ver juegos disponibles"],
+	de: ["Amiyas Schreibtisch", "Spielbare Spiele ansehen"],
+	"pt-br": ["A mesa de Amiya", "Ver jogos disponíveis"],
+};
 const TONES = { whoami: "pink", awards: "mint", works: "yellow", skills: "violet", jams: "violet", contact: "blue", options: "violet" };
 const FILES = { whoami: "whoami.txt", awards: "awards.exe", works: "works/", skills: "skills.tree", jams: "jams.log", contact: "contact.lnk", options: "options.cfg" };
 const MENU = ["works", "awards", "skills", "jams", "contact", "options"];
@@ -15,6 +27,14 @@ export function resumePath(locale) {
 
 export function renderResumePage({ data, text, locale, mode = "public", privateInfo = null, assetBase = "" }) {
 	const isPrivate = mode === "private";
+	const [siteName, gamesLabel] = SITE[locale.file];
+	const home = locale.base ? `/${locale.base}/` : "/";
+	const games = `${home}games/`;
+	const localize = (href) => {
+		if (href === `${ORIGIN}/`) return ORIGIN + home;
+		if (href === `${BLOG}/` || href.startsWith(`${BLOG}/posts/`)) return BLOG + home + href.slice(BLOG.length + 1);
+		return href;
+	};
 	const asset = (href) => (href.startsWith("/") ? `${assetBase}${href}` : href);
 	const chinese = locale.id.startsWith("zh");
 	const works = new Map(data.works.map((work) => [work.id, work]));
@@ -28,7 +48,7 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 		const other = chinese ? work.titleLatin : work.title;
 		return other && other !== titleOf(work.id) ? other : "";
 	};
-	const workHref = (id) => (works.has(id) ? `#work-${id}` : more.get(id)?.href || "#works");
+	const workHref = (id) => (works.has(id) ? `#work-${id}` : localize(more.get(id)?.href || "#works"));
 	const statText = Object.fromEntries(data.stats.map(({ id, value }) => [id, value]));
 	const asOf = text.ui.asOf.replace("{date}", data.asOf);
 	const canonical = `${ORIGIN}${resumePath(locale)}`;
@@ -67,13 +87,18 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 				</ol>`);
 
 	const worksIndex = windowSection("works", `
-				<p class="win-intro">${escapeHtml(text.works.intro)}</p>
-				<ul class="files">${data.works.map((work) => `
-					<li><a class="file" href="#work-${work.id}" data-open="work-${work.id}">${fileIcon(work, asset)}<span class="file-name">${escapeHtml(titleOf(work.id))}</span><span class="file-kind">${escapeHtml(text.works.kinds[work.kind])}${work.award ? " ★" : ""}</span></a></li>`).join("")}
+				<p class="win-intro">${escapeHtml(text.works.intro)} <a href="${games}">${escapeHtml(gamesLabel)} →</a></p>
+				<ul class="files">${data.works.map((work) => {
+					const source = work.links.find((link) => link.kind === "source");
+					const name = escapeHtml(titleOf(work.id));
+					const label = escapeHtml(text.ui.links.source);
+					return `
+					<li><a class="file" href="#work-${work.id}" data-open="work-${work.id}">${fileIcon(work, asset)}<span class="file-name">${name}</span><span class="file-kind">${escapeHtml(text.works.kinds[work.kind])}${work.award ? " ★" : ""}</span></a>${source ? `<a class="file-source" href="${escapeHtml(source.href)}"${external(source.href)} aria-label="${label} · ${name}">${label} ↗</a>` : ""}</li>`;
+				}).join("")}
 				</ul>
 				<h3 class="more-title">${escapeHtml(text.ui.more)}</h3>
 				<ul class="more-list">${data.more.map((item) => `
-					<li><a href="${escapeHtml(item.href)}"${external(item.href)}>${escapeHtml(item.title)}</a> <span>${escapeHtml(text.more.items[item.id])}</span></li>`).join("")}
+					<li><a href="${escapeHtml(localize(item.href))}"${external(item.href)}>${escapeHtml(item.title)}</a> <span>${escapeHtml(text.more.items[item.id])}</span></li>`).join("")}
 				</ul>`);
 
 	const workWindows = data.works.map((work) => {
@@ -107,7 +132,7 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 						<ul>${branch.nodes.map((node) => {
 							const proofs = [
 								...node.works.map((id) => `<a href="#work-${id}" data-open="work-${id}">${escapeHtml(titleOf(id))}</a>`),
-								...node.links.map((href) => `<a href="${escapeHtml(href)}"${external(href)}>${escapeHtml(linkName(href))}</a>`),
+								...node.links.map((href) => `<a href="${escapeHtml(localize(href))}"${external(href)}>${escapeHtml(linkName(href))}</a>`),
 							];
 							return `
 							<li><span class="node">${escapeHtml(copy.nodes[node.id])}</span><span class="node-proof"><span class="sr-only">${escapeHtml(text.ui.evidenceFor)}: </span>${proofs.join(", ")}</span></li>`;
@@ -133,7 +158,7 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 				<p class="win-intro">${escapeHtml(text.contact.intro)}</p>
 				<p class="actions"><a class="button button--primary" href="${escapeHtml(data.contact.commission)}">${escapeHtml(text.contact.commission)} →</a><a class="button" href="mailto:${escapeHtml(data.contact.email)}">${escapeHtml(text.contact.email)} · ${escapeHtml(data.contact.email)}</a></p>
 				<h3>${escapeHtml(text.contact.elsewhere)}</h3>
-				<ul class="contact-links">${data.contact.links.map((link) => `<li><a href="${escapeHtml(link.href)}"${external(link.href)}${printUrl(link.href)}>${escapeHtml(link.label)} ↗</a></li>`).join("")}</ul>`);
+				<ul class="contact-links">${data.contact.links.map((link) => `<li><a href="${escapeHtml(localize(link.href))}"${external(link.href)}>${escapeHtml(link.label)} ↗</a></li>`).join("")}</ul>`);
 
 	const options = windowSection("options", `
 				<p class="option-label" id="options-language">${escapeHtml(text.options.language)}</p>
@@ -152,11 +177,12 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 	const identity = isPrivate && privateInfo
 		? PRIVATE_ORDER.filter((field) => privateInfo[field]?.include && privateInfo[field].value).map((field) => `<span>${escapeHtml(privateInfo[field].localized?.[locale.file] || privateInfo[field].value)}</span>`).join("")
 		: "";
+	const printContacts = [`mailto:${data.contact.email}`, canonical, ...data.contact.links.filter(({ id }) => ["github", "itch"].includes(id)).map(({ href }) => href)];
 	const printHeader = `
 		<header class="print-header">
 			<p class="print-name">Amiya_desi${identity ? ` <span class="print-identity">${identity}</span>` : ""}</p>
 			<p class="print-positioning">${escapeHtml(text.whoami.positioning)} ${escapeHtml(text.whoami.lede)}</p>
-			<p class="print-contact"><span>${escapeHtml(data.contact.email)}</span><span>${ORIGIN.replace("https://", "")}${resumePath(locale)}</span><span>github.com/Amiyadesi</span><span>amiya-desi.itch.io</span></p>
+			<p class="print-contact">${printContacts.map((href) => `<a href="${escapeHtml(href)}">${escapeHtml(href.replace(/^(?:https:\/\/|mailto:)/, ""))}</a>`).join("")}</p>
 		</header>`;
 
 	const alternates = [
@@ -174,6 +200,7 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 				url: canonical,
 				description: text.meta.description,
 				inLanguage: locale.htmlLang,
+				significantLink: [ORIGIN + games, data.contact.commission],
 				// asOf is a year/month snapshot, not a verified profile modification timestamp.
 				mainEntity: { "@id": "https://sayori.org/#person" },
 			},
@@ -208,11 +235,12 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 		canonical,
 		alternates,
 		ogLocale: locale.ogLocale,
+		siteName: escapeHtml(siteName),
 		ogAlt: escapeHtml(text.meta.ogAlt),
 		version: RESUME_ASSET_VERSION,
 		schema,
 		ui,
-		backHref: escapeHtml(text.ui.backHref),
+		backHref: home,
 		back: escapeHtml(text.ui.back),
 		tagline: escapeHtml(text.ui.tagline),
 		menuLabel: escapeHtml(text.ui.menuLabel),

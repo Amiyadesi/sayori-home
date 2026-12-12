@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import OpenCC from "opencc-js";
+import { renderResumePage } from "./render-resume-page.mjs";
 
 import {
 	RESUME_LOCALES,
@@ -108,14 +109,34 @@ test("private résumé data only accepts the documented identity fields", () => 
 	assert.match(validatePrivateInfo({ school: { value: "x", include: "yes" } }).join("\n"), /private\.school\.include must be boolean/);
 });
 
-test("the published résumé content loads in all nine editions", (t) => {
+function publishedContent(t) {
 	const contentRoot = process.env.CONTENT_DIR ? path.resolve(root, process.env.CONTENT_DIR) : path.resolve(root, "../sayori-articles");
 	const sourceRoot = path.join(contentRoot, "home");
 	if (!fs.existsSync(path.join(sourceRoot, "resume.data.json"))) {
 		t.skip("sayori-articles checkout not available");
 		return;
 	}
-	const { texts } = loadResumeContent(sourceRoot, OpenCC.Converter({ from: "cn", to: "t" }));
+	return loadResumeContent(sourceRoot, OpenCC.Converter({ from: "cn", to: "t" }));
+}
+
+test("the published résumé content loads in all nine editions", (t) => {
+	const content = publishedContent(t);
+	if (!content) return;
+	const { texts } = content;
 	assert.deepEqual(Object.keys(texts), RESUME_LOCALES.map(({ id }) => id));
 	assert.notEqual(texts["zh-Hant"].whoami.positioning, texts["zh-Hans"].whoami.positioning);
+});
+
+test("private PDF templates expose only selected fields and public certificate links", (t) => {
+	const content = publishedContent(t);
+	if (!content) return;
+	const { data, texts } = content;
+	const privateInfo = { realName: { value: "PDF fixture", include: true }, school: { value: "Hidden fixture", include: false } };
+	for (const locale of RESUME_LOCALES) {
+		const html = renderResumePage({ data, text: texts[locale.id], locale, mode: "private", privateInfo, assetBase: "file:///local/checkout" });
+		assert.match(html, /noindex, nofollow/);
+		assert.match(html, /PDF fixture/);
+		assert.doesNotMatch(html, /Hidden fixture|analytics\.notebook|<a [^>]*href="file:/);
+		assert.match(html, /href="https:\/\/sayori\.org\/assets\/resume\/awards\//);
+	}
 });

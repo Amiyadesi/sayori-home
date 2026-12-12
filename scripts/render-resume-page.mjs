@@ -73,6 +73,8 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 				<ol class="awards">${data.awards.map((award, index) => {
 					const copy = text.awards.items[award.id];
 					const evidenceLabel = award.evidence.startsWith("/assets/") ? text.ui.links.certificate : text.ui.links.evidence;
+					// PDF link annotations must not point at the author's local checkout.
+					const evidence = isPrivate ? new URL(award.evidence, ORIGIN).href : award.evidence;
 					return `
 					<li class="award">
 						<span class="award-num" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
@@ -80,7 +82,7 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 							<p class="award-prize"><strong>${escapeHtml(copy.prize)}</strong> <time datetime="${award.date}">${award.date}</time></p>
 							<p class="award-event">${escapeHtml(copy.event)}</p>
 							<p class="award-note">${escapeHtml(copy.note)}</p>
-							<p class="award-links"><a href="${workHref(award.work)}" data-open="work-${award.work}">${escapeHtml(titleOf(award.work))}</a> · <a href="${escapeHtml(asset(award.evidence))}"${external(award.evidence)}${printUrl(award.evidence)}>${escapeHtml(evidenceLabel)} ↗</a></p>
+							<p class="award-links"><a href="${workHref(award.work)}" data-open="work-${award.work}">${escapeHtml(titleOf(award.work))}</a> · <a href="${escapeHtml(evidence)}"${external(award.evidence)}${printUrl(award.evidence)}>${escapeHtml(evidenceLabel)} ↗</a></p>
 						</div>
 					</li>`;
 				}).join("")}

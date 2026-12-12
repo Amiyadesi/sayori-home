@@ -10,7 +10,7 @@ async function mountHome() {
 }
 export async function initPaperMaterial() {
   if (new URLSearchParams(location.search).get('paper') !== '0617') return () => {};
-  if (document.querySelector('script[src*="script.notebook.js"]') && document.body.dataset.surfaceReady !== 'true') {
+  if (document.querySelector('#notebook-settings, script[src*="script.notebook.js"]') && document.body.dataset.surfaceReady !== 'true') {
     await new Promise(resolve => window.addEventListener('sayori:surface-ready', resolve, { once: true }));
   }
   if (!watchingHistory) {

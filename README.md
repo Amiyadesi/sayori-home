@@ -21,6 +21,22 @@ npx wrangler pages dev public
 
 也可用静态服务器浏览 `public/`（不运行 Pages Functions）。`npm test` 运行站点测试；跨站 Project 34 检查可使用相邻的 `sayori-blog` 仓库或指定 `P34_BLOG_PUBLIC`。
 
+## 更新书桌并复查页面
+
+首页正文与推荐语取自相邻内容仓库的 `home/surface.*.json`，繁体版从简体版生成。模板和链接在 `scripts/home-page.html` 与 `scripts/render-home-page.mjs`。旧版内容没有 `surface.feature` 时，同步会保留已提交的首页。作品照片来自[作者发布的《守望》实机截图](https://amiya-desi.itch.io/watchkeeper)
+
+修改首页脚本或样式时请编辑 `public/script.notebook.js`、`public/styles.notebook.css`，然后同步生成文件。浏览器检查只读取本地页面，模拟天气和留言，不会向线上服务发送请求
+
+```sh
+npm run build:notebook
+node scripts/sync-home-content.mjs
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+可设置 `CHROMIUM_PATH` 使用已有浏览器，截图写入 `output/creator/`
+
 ## 贡献与许可
 
 欢迎反馈站点问题。主站文案维护于 [sayori-articles 的 home/](https://github.com/Amiyadesi/sayori-articles/tree/main/home)；宣言修订、翻译和公开署名请去[宣言仓库](https://github.com/Amiyadesi/creative-freedom-manifesto)。

@@ -14,7 +14,6 @@ const NOTEBOOK_UI = {
 	"de": { note: "Gästebuchnotiz", tear: "Abreißen", tearLabel: "Diese Notiz abreißen", go: "Willst du dahin? Ich bringe dich hin.", opening: "Öffne", track: "Musikquelle", audioError: "Audio konnte nicht geladen werden. Schließe den Player und versuche es erneut.", paper: "Auf der Rückseite liegt eine unsignierte Kopie. Mit open 0617 kannst du sie lesen." },
 	"pt-BR": { note: "Recado do livro de visitas", tear: "Destacar", tearLabel: "Destacar este recado", go: "Quer ir até lá? Eu te levo.", opening: "Abrindo", track: "Fonte da faixa", audioError: "O áudio não carregou. Feche e tente novamente.", paper: "Há uma cópia sem assinatura no verso. Digite open 0617 para ler." },
 }[PATH_LANG];
-const HOME_DATA_URL = `/assets/data/home-${DATA_LANG}.json?v=20261024-music`;
 const TRUTH_DATA_URL = `/assets/data/lines-${DATA_LANG}.json`;
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -56,12 +55,7 @@ const pianoPlayer = document.getElementById('piano-player');
 const pianoFrame = document.getElementById('piano-frame');
 const truthPlayer = document.getElementById('truth-player');
 const truthFrame = document.getElementById('truth-frame');
-let introOpen = document.getElementById('intro-open');
-const introClose = document.getElementById('intro-close');
-const introNote = document.getElementById('intro-note');
-const introFrame = document.getElementById('intro-video-frame');
-let introVideoLink = document.getElementById('intro-video-link');
-let servicesOpen = document.getElementById('services-open');
+const servicesOpen = document.getElementById('services-open');
 const servicesClose = document.getElementById('services-close');
 const servicesNote = document.getElementById('services-note');
 let pianoNotesTimer = 0;
@@ -194,7 +188,7 @@ let GUESTBOOK_ENDPOINT = 'https://comments.sayori.org/';
 let GUESTBOOK_PATH = '/guestbook/';
 const SIDE_NOTE_MAX = 4;
 const SIDE_NOTE_MOBILE_MAX = 1;
-const SIDE_NOTE_MOBILE_QUERY = '(max-width: 900px)';
+const SIDE_NOTE_MOBILE_QUERY = '(max-width: 1260px)';
 const SIDE_NOTE_CACHE_KEY = `sayori-side-notes-${PATH_LANG}`;
 
 const STICKY_QUOTES_ZH = [
@@ -223,24 +217,23 @@ let STICKY_QUOTES = PATH_LANG.startsWith('zh') ? STICKY_QUOTES_ZH : STICKY_QUOTE
 
 let currentLayer = 'dream';
 let locked = false;
-let homeData = null;
 let cmdData = null;
 let cmdDataPromise = null;
 let matrixActive = false;
 let matrixRaf = 0;
 let sideNotePool = [];
 const tornSideNoteKeys = new Set();
-const surfaceHideJobs = new WeakMap();
+
 
 initDate();
 runWhenIdle(initWeather, 1800);
-loadHomeData().finally(() => {
-	window.SayoriI18n?.ready?.();
-	initDreamInteractions();
-	initSideNotes();
-	document.body.dataset.surfaceReady = "true";
-	window.dispatchEvent(new Event("sayori:surface-ready"));
-});
+initNotebookSettings();
+initGamePhoto();
+window.SayoriI18n?.ready?.();
+initDreamInteractions();
+initSideNotes();
+body.dataset.surfaceReady = 'true';
+window.dispatchEvent(new Event('sayori:surface-ready'));
 initMotion();
 
 musicBtn?.addEventListener('click', () => toggleMusicPlayer(musicPlayer, musicFrame, MUSIC.ohayouSayori, musicBtn, {
@@ -252,16 +245,32 @@ pianoBtn?.addEventListener('click', () => toggleMusicPlayer(pianoPlayer, pianoFr
 	revealOnRepeat: true,
 	notes: true,
 }));
-bindSurfaceHandlers();
-introClose?.addEventListener('click', () => closeIntroNote());
-servicesClose?.addEventListener('click', () => closeServicesNote());
-document.addEventListener('pointerdown', (e) => {
-	const activeNote = getActiveSurfaceNote();
-	if (!activeNote) return;
-	if (activeNote.note.contains(e.target)) return;
-	if (activeNote.openButton?.contains?.(e.target)) return;
-	activeNote.close({ restoreFocus: false });
-});
+// The anchor remains a regular, localized destination without dialog support.
+if (servicesNote?.showModal && servicesOpen) {
+	servicesOpen.setAttribute('aria-expanded', 'false');
+	servicesOpen.addEventListener('click', event => {
+		if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		servicesNote.showModal();
+		servicesNote.scrollTop = 0;
+		servicesOpen.setAttribute('aria-expanded', 'true');
+		body.classList.add('services-open');
+		servicesClose.focus({ preventScroll: true });
+	});
+	servicesClose.addEventListener('click', () => servicesNote.close());
+	servicesNote.addEventListener('click', event => {
+		if (event.target !== servicesNote) return;
+		const rect = servicesNote.getBoundingClientRect();
+		if (event.clientX < rect.left || event.clientX > rect.right ||
+			event.clientY < rect.top || event.clientY > rect.bottom) servicesNote.close();
+	});
+	servicesNote.addEventListener('close', () => {
+		if (servicesNote.open) return;
+		body.classList.remove('services-open');
+		servicesOpen.setAttribute('aria-expanded', 'false');
+		servicesOpen.focus({ preventScroll: true });
+	});
+}
 
 // Sayori sticker: only the visible drawing area should start a drag.
 (() => {
@@ -357,7 +366,7 @@ terminalWindow?.querySelector('.dot-minimize')?.addEventListener('click', () => 
 });
 
 initTerminalDrag();
-initializeSurfaceNoteState();
+
 
 // ========== AUDIO CONTEXT (for Web Audio transition SFX) ==========
 
@@ -580,213 +589,49 @@ function spawnPianoNote() {
 
 // ========== OBSIDIAN-MANAGED SURFACE ==========
 
-async function loadHomeData() {
-	try {
-		const res = await fetch(HOME_DATA_URL, { cache: 'default' });
-		if (!res.ok) return;
-		homeData = await res.json();
-		applyHomeData(homeData);
-	} catch (error) {
-		console.info('[home-config] skipped');
-	}
+// Content is rendered from the same source at build time. Do not rebuild navigation
+// after paint: a slow data request used to remove the focused link or open dialog.
+function initNotebookSettings() {
+	const node = document.getElementById('notebook-settings');
+	if (!node) return;
+	const { tracks, links, stickyQuotes } = JSON.parse(node.textContent);
+	if (isPlainObject(tracks)) MUSIC = mergePlain(MUSIC, tracks);
+	BILIBILI_URL = links?.bilibili || BILIBILI_URL;
+	GUESTBOOK_ENDPOINT = links?.guestbookEndpoint || GUESTBOOK_ENDPOINT;
+	GUESTBOOK_PATH = links?.guestbookPath || GUESTBOOK_PATH;
+	if (stickyQuotes?.length) STICKY_QUOTES = stickyQuotes;
 }
 
-function applyHomeData(config) {
-	if (!config || typeof config !== 'object') return;
-	applyMetaConfig(config.meta);
-	applyMusicConfig(config.music);
-	applyLinkConfig(config.links);
-	applySurfaceConfig(config.surface);
-	applyIntroConfig(config.intro);
-	applyServicesConfig(config.services);
-	bindSurfaceHandlers();
-}
-
-function applyMetaConfig(meta) {
-	if (!meta || typeof meta !== 'object') return;
-	if (typeof meta.title === 'string' && meta.title.trim()) document.title = meta.title;
-	setMeta('description', meta.description);
-	setMeta('theme-color', meta.themeColor, 'name');
-}
-
-function setMeta(key, value, attr = 'name') {
-	if (typeof value !== 'string' || !value.trim()) return;
-	let tag = document.head.querySelector(`meta[${attr}="${key}"]`);
-	if (!tag) {
-		tag = document.createElement('meta');
-		tag.setAttribute(attr, key);
-		document.head.append(tag);
-	}
-	tag.setAttribute('content', value);
-}
-
-function applyMusicConfig(music) {
-	if (!music || typeof music !== 'object') return;
-	if (isPlainObject(music.tracks)) {
-		MUSIC = mergePlain(MUSIC, music.tracks);
-	}
-	setText(document.querySelector('.music-label'), music.buttonLabel);
-	setAttr(musicBtn, 'aria-label', music.ariaLabel);
-	setAttr(pianoBtn, 'aria-label', music.pianoAriaLabel);
-}
-
-function applyLinkConfig(links) {
-	if (!links || typeof links !== 'object') return;
-	if (typeof links.bilibili === 'string' && links.bilibili.trim()) BILIBILI_URL = links.bilibili;
-	if (typeof links.guestbookEndpoint === 'string' && links.guestbookEndpoint.trim()) GUESTBOOK_ENDPOINT = links.guestbookEndpoint;
-	if (typeof links.guestbookPath === 'string' && links.guestbookPath.trim()) GUESTBOOK_PATH = links.guestbookPath;
-}
-
-function applySurfaceConfig(surface) {
-	if (!surface || typeof surface !== 'object') return;
-	setText(document.querySelector('.title-text'), surface.title);
-	setText(document.querySelector('.margin-text'), surface.marginNote);
-	setText(document.querySelector('.fan-notice'), surface.footerNotice);
-	setText(document.querySelector('.fold-hint'), surface.foldHint);
-	setAttr(cornerFold, 'aria-label', surface.foldAriaLabel);
-	setAttr(stickerHeart, 'aria-label', surface.heartAriaLabel);
-	if (Array.isArray(surface.stickyQuotes) && surface.stickyQuotes.length) {
-		STICKY_QUOTES = surface.stickyQuotes.filter((item) => typeof item === 'string' && item.trim());
-	}
-	renderEntries(surface.entries, surface.entryAriaLabel);
-	renderPageVersion(surface.languageLink, surface.version);
-	if (stickyText && STICKY_QUOTES.length) {
-		renderMarkdownInto(stickyText, randomFrom(STICKY_QUOTES));
-	}
-}
-
-function renderEntries(entries, ariaLabel) {
-	const nav = document.querySelector('.entries');
-	if (!nav || !Array.isArray(entries) || !entries.length) return;
-	nav.replaceChildren();
-	if (typeof ariaLabel === 'string' && ariaLabel.trim()) nav.setAttribute('aria-label', ariaLabel);
-	for (const entry of entries) {
-		const node = createEntryNode(entry);
-		if (node) nav.append(node);
-	}
-	servicesOpen = document.getElementById('services-open');
-	introOpen = document.getElementById('intro-open');
-	bindSurfaceHandlers();
-}
-
-function createEntryNode(entry) {
-	if (!entry || typeof entry !== 'object') return null;
-	const isButton = entry.action === 'intro' || entry.action === 'services';
-	const node = isButton ? document.createElement('button') : document.createElement('a');
-	node.className = 'entry';
-	if (isButton) {
-		node.type = 'button';
-		const actionMap = {
-			intro: ['intro-entry', 'intro-open', 'intro-note'],
-			services: ['services-entry', 'services-open', 'services-note'],
-		};
-		const [className, id, controls] = actionMap[entry.action] || actionMap.services;
-		node.classList.add('entry-button', className);
-		node.id = id;
-		node.setAttribute('aria-controls', controls);
-		node.setAttribute('aria-expanded', 'false');
-	} else {
-		node.href = localizedHref(entry.href);
-		if (entry.external) {
-			node.target = '_blank';
-			node.rel = 'noopener';
+function initGamePhoto() {
+	const photo = document.querySelector('.game-photo');
+	if (!photo) return;
+	const image = photo.querySelector('img');
+	const button = photo.querySelector('button');
+	const status = photo.querySelector('[role="status"]');
+	const sunset = { src: image.src, alt: image.alt };
+	const night = { src: '/assets/works/watchkeeper-night.webp', alt: button.dataset.nightAlt };
+	let showingFuture = false;
+	button.hidden = false;
+	button.addEventListener('click', async () => {
+		if (button.hasAttribute('aria-busy')) return;
+		const next = showingFuture ? sunset : night;
+		button.setAttribute('aria-busy', 'true');
+		try {
+			const frame = new Image();
+			frame.src = next.src;
+			await frame.decode();
+			image.src = next.src;
+			image.alt = status.textContent = next.alt;
+			showingFuture = !showingFuture;
+			button.textContent = showingFuture ? button.dataset.present : button.dataset.future;
+		} catch {
+			// Keep the original picture and real play link available offline.
+			button.hidden = true;
+			photo.closest('section').querySelector('.play').focus({ preventScroll: true });
+		} finally {
+			button.removeAttribute('aria-busy');
 		}
-	}
-
-	const num = document.createElement('span');
-	num.className = 'entry-num';
-	num.textContent = entry.num || '';
-	const bodyEl = document.createElement('span');
-	bodyEl.className = 'entry-body';
-	const title = document.createElement('span');
-	title.className = 'entry-title';
-	title.textContent = entry.title || '';
-	const desc = document.createElement('span');
-	desc.className = 'entry-desc';
-	desc.textContent = entry.desc || '';
-	bodyEl.append(title, desc);
-	const arrow = document.createElement('span');
-	arrow.className = 'entry-arrow';
-	arrow.setAttribute('aria-hidden', 'true');
-	arrow.textContent = isButton ? '↓' : '→';
-	const underline = document.createElement('span');
-	underline.className = 'entry-underline';
-	underline.setAttribute('aria-hidden', 'true');
-	node.append(num, bodyEl, arrow, underline);
-	return node;
-}
-
-function renderPageVersion(languageLink, version) {
-	const wrap = document.querySelector('.page-ver');
-	if (!wrap) return;
-	wrap.replaceChildren();
-	const select = window.SayoriI18n?.createSelect?.();
-	if (select) wrap.append(select);
-	if (version) {
-		if (wrap.childNodes.length) wrap.append(' · ');
-		wrap.append(version);
-	}
-}
-
-function applyIntroConfig(intro) {
-	if (!intro || typeof intro !== 'object' || !introNote) return;
-	setAttr(introNote, 'aria-label', intro.ariaLabel);
-	setText(introNote.querySelector('.profile-back'), intro.backLabel);
-	setAttr(introNote.querySelector('.profile-back'), 'aria-label', intro.backAriaLabel);
-	setText(introNote.querySelector('.intro-head .profile-kicker'), intro.kicker);
-	setText(introNote.querySelector('.intro-head h2'), intro.title);
-	setText(introNote.querySelector('.intro-head p:not(.profile-kicker)'), intro.intro);
-	setAttr(introFrame, 'title', intro.videoTitle);
-	setAttr(introFrame, 'data-src', intro.embedUrl);
-	introVideoLink = document.getElementById('intro-video-link');
-	if (introVideoLink) {
-		introVideoLink.href = safeHref(intro.videoUrl);
-		setText(introVideoLink, intro.openLabel);
-	}
-}
-
-function applyServicesConfig(services) {
-	if (!services || typeof services !== 'object' || !servicesNote) return;
-	setAttr(servicesNote, 'aria-label', services.ariaLabel);
-	setText(servicesNote.querySelector('.profile-back'), services.backLabel);
-	setAttr(servicesNote.querySelector('.profile-back'), 'aria-label', services.backAriaLabel);
-	setText(servicesNote.querySelector('.services-head .profile-kicker'), services.kicker);
-	setText(servicesNote.querySelector('.services-head h2'), services.title);
-	setText(servicesNote.querySelector('.services-head p:not(.profile-kicker)'), services.intro);
-	renderServicesBoard(services.items);
-	setText(servicesNote.querySelector('.services-footnote'), services.footnote);
-}
-
-function renderServicesBoard(items) {
-	const wrap = servicesNote?.querySelector('.services-board');
-	if (!wrap || !Array.isArray(items) || !items.length) return;
-	wrap.replaceChildren();
-	for (const item of items) {
-		if (!item?.href) continue;
-		const link = document.createElement('a');
-		link.className = 'service-note service-note-large';
-		link.href = localizedHref(item.href);
-		if (item.external !== false) {
-			link.target = '_blank';
-			link.rel = 'noopener';
-		}
-		const index = document.createElement('span');
-		index.className = 'service-index';
-		index.textContent = item.index || '';
-		const title = document.createElement('strong');
-		title.textContent = item.title || '';
-		const desc = document.createElement('em');
-		desc.textContent = item.desc || '';
-		link.append(index, title, desc);
-		wrap.append(link);
-	}
-}
-
-function bindSurfaceHandlers() {
-	introOpen = document.getElementById('intro-open');
-	servicesOpen = document.getElementById('services-open');
-	if (introOpen) introOpen.onclick = () => openIntroNote();
-	if (servicesOpen) servicesOpen.onclick = () => openServicesNote();
+	});
 }
 
 function setText(node, value) {
@@ -858,118 +703,27 @@ function mergePlain(base, override) {
 	return result;
 }
 
-function openIntroNote() {
-	if (!introNote || currentLayer !== 'dream') return;
-	closeServicesNote({ restoreFocus: false });
-	showSurfaceNote(introNote, 'intro-open');
-	introOpen?.setAttribute('aria-expanded', 'true');
-	if (introFrame && (!introFrame.src || introFrame.src === 'about:blank')) introFrame.src = introFrame.dataset.src || '';
-	window.setTimeout(() => introNote.querySelector('.profile-back')?.focus({ preventScroll: true }), 380);
-}
-
-function closeIntroNote(opts = {}) {
-	if (!introNote) return;
-	hideSurfaceNote(introNote, 'intro-open');
-	introOpen?.setAttribute('aria-expanded', 'false');
-	if (introFrame) introFrame.src = 'about:blank';
-	if (opts.restoreFocus !== false) introOpen?.focus({ preventScroll: true });
-}
-
-function openServicesNote() {
-	if (!servicesNote || currentLayer !== 'dream') return;
-	closeIntroNote({ restoreFocus: false });
-	showSurfaceNote(servicesNote, 'services-open');
-	servicesOpen?.setAttribute('aria-expanded', 'true');
-	window.setTimeout(() => servicesNote.querySelector('.profile-back')?.focus({ preventScroll: true }), 380);
-}
-
-function closeServicesNote(opts = {}) {
-	if (!servicesNote) return;
-	hideSurfaceNote(servicesNote, 'services-open');
-	servicesOpen?.setAttribute('aria-expanded', 'false');
-	if (opts.restoreFocus !== false) servicesOpen?.focus({ preventScroll: true });
-}
-
-function initializeSurfaceNoteState() {
-	[introNote, servicesNote].forEach((note) => setSurfaceNoteVisible(note, false));
-}
-
-function setSurfaceNoteVisible(note, visible) {
-	if (!note) return;
-	note.hidden = !visible;
-	if (visible) {
-		note.removeAttribute('inert');
-	} else {
-		note.setAttribute('inert', '');
-	}
-}
-
-function showSurfaceNote(note, openClass) {
-	if (!note) return;
-	const pending = surfaceHideJobs.get(note);
-	if (pending) {
-		window.clearTimeout(pending.timer);
-		surfaceHideJobs.delete(note);
-	}
-	note.hidden = false;
-	note.removeAttribute('inert');
-	// Let the closed transform/opacity apply before adding the open class.
-	note.getBoundingClientRect();
-	body.classList.add(openClass);
-}
-
-function hideSurfaceNote(note, openClass) {
-	if (!note) return;
-	body.classList.remove(openClass);
-	note.setAttribute('inert', '');
-	if (note.hidden) return;
-	const token = Symbol(openClass);
-	const finish = () => {
-		if (surfaceHideJobs.get(note)?.token !== token) return;
-		note.hidden = true;
-		surfaceHideJobs.delete(note);
-	};
-	const timer = window.setTimeout(finish, 720);
-	surfaceHideJobs.set(note, { timer, token });
-	note.addEventListener('transitionend', (event) => {
-		if (event.target !== note || event.propertyName !== 'transform') return;
-		window.clearTimeout(timer);
-		finish();
-	}, { once: true });
-}
-
-function getActiveSurfaceNote() {
-	if (body.classList.contains('intro-open') && introNote) {
-		return { note: introNote, openButton: introOpen, close: closeIntroNote };
-	}
-	if (body.classList.contains('services-open') && servicesNote) {
-		return { note: servicesNote, openButton: servicesOpen, close: closeServicesNote };
-	}
-	return null;
-}
-
-
 // ========== COLLAPSE / RESTORE ==========
 
 async function collapseToTruth() {
 	locked = true;
 	currentLayer = 'transition';
-	closeIntroNote({ restoreFocus: false });
-	closeServicesNote({ restoreFocus: false });
+	servicesNote?.close();
+	document.querySelector('.desk-surface').inert = true;
 	closeAllMusic();
 	startTruthMusic();
 
-	const durMs = TRANSITION.collapseMs;
+	const durMs = prefersReducedMotion() ? 0 : TRANSITION.collapseMs;
 	setCssTimeMs('--collapse-ms', durMs);
 	setCssTimeMs('--glitch-ms', Math.round(durMs * 0.6));
-	playGlitchSfx(durMs);
-
-	body.classList.add('is-collapsing', 'is-shaking');
-	spawnGlitchBits(180, durMs);
-
-	setTimeout(() => body.classList.remove('is-shaking'), 420);
-	setTimeout(() => spawnSecondShake(), Math.round(durMs * 0.45));
-	setTimeout(() => spawnSecondShake(), Math.round(durMs * 0.75));
+	if (durMs) {
+		playGlitchSfx(durMs);
+		body.classList.add('is-collapsing', 'is-shaking');
+		spawnGlitchBits(180, durMs);
+		setTimeout(() => body.classList.remove('is-shaking'), 420);
+		setTimeout(() => spawnSecondShake(), Math.round(durMs * 0.45));
+		setTimeout(() => spawnSecondShake(), Math.round(durMs * 0.75));
+	}
 
 	setTimeout(() => {
 		truthLayer?.removeAttribute('hidden');
@@ -992,14 +746,14 @@ async function restoreDream() {
 	stopMatrix();
 	stopTruthMusic();
 
-	const durMs = TRANSITION.restoreMs;
+	const durMs = prefersReducedMotion() ? 0 : TRANSITION.restoreMs;
 	setCssTimeMs('--restore-ms', durMs);
-	playRestoreSfx(durMs);
+	if (durMs) playRestoreSfx(durMs);
 
 	body.classList.add('is-restoring');
 	body.classList.remove('is-truth');
 	body.className = body.className.replace(/theme-\w+/g, '').trim();
-	spawnPaperShards(90, durMs);
+	if (durMs) spawnPaperShards(90, durMs);
 
 	setTimeout(() => {
 		body.classList.remove('is-restoring');
@@ -1007,6 +761,8 @@ async function restoreDream() {
 		restoreField?.querySelectorAll('.paper-shard').forEach((n) => n.remove());
 		dataStream?.replaceChildren();
 		resetTerminalPosition();
+		document.querySelector('.desk-surface').inert = false;
+		cornerFold?.focus({ preventScroll: true });
 		currentLayer = 'dream';
 		locked = false;
 	}, durMs);
@@ -1315,7 +1071,7 @@ function getSideNoteLimit() {
 }
 
 function isSideNoteMobile() {
-	return window.matchMedia?.(SIDE_NOTE_MOBILE_QUERY)?.matches || window.innerWidth <= 900;
+	return window.matchMedia?.(SIDE_NOTE_MOBILE_QUERY)?.matches || window.innerWidth <= 1260;
 }
 
 function tearSideNote(note) {

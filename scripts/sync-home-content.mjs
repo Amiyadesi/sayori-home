@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderHomePage } from "./render-home-page.mjs";
+import { renderAboutPage } from "./render-about-page.mjs";
+import { renderServicesPage } from "./render-services-page.mjs";
 import OpenCC from "opencc-js";
 import { renderSocialPage } from "./render-social-page.mjs";
 import { RESUME_LOCALES, loadResumeContent } from "./resume-content.mjs";
@@ -84,22 +87,42 @@ function main() {
 
 	syncSponsorAssets();
 	writeResumePages();
-	inlineP34Entry();
+	writeLandingPages();
 
 	console.log(
 		"[sync-home-content] content/home and content/assets/sponsor -> sayori-home/public/assets",
 	);
 }
 
-function inlineP34Entry() {
+function readData(kind, lang) {
+	const file = path.join(dataRoot, `${kind}-${lang}.json`);
+	return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+}
+
+function writeLandingPages() {
 	const publicDir = path.join(homeRoot, "public");
 	const source = fs.readFileSync(path.join(publicDir, "p34-entry.js"), "utf8");
 	const entryTag = /<script (?:src="\/p34-entry\.js[^"]*"|data-p34-entry)>[\s\S]*?<\/script>/;
-	for (const { base } of RESUME_LOCALES) {
+	for (const locale of RESUME_LOCALES) {
+		const { base } = locale;
 		const file = path.join(publicDir, base, "index.html");
-		const html = fs.readFileSync(file, "utf8");
-		if (!entryTag.test(html)) fail("Project 34 entry missing from " + file);
-		fs.writeFileSync(file, html.replace(entryTag, () => "<script data-p34-entry>" + source + "</script>"));
+		const config = readData("home", locale.file);
+		if (config.surface.feature) {
+			const { terminal } = readData("lines", locale.file);
+			fs.writeFileSync(file, renderHomePage(locale, config, terminal, source));
+		} else {
+			// With a pre-feature content checkout, keep the last rendered landing page.
+			const html = fs.readFileSync(file, "utf8");
+			if (!entryTag.test(html)) fail("Project 34 entry missing from " + file);
+			fs.writeFileSync(file, html.replace(entryTag, () => "<script data-p34-entry>" + source + "</script>"));
+		}
+		const about = readData("about", locale.file);
+		if (about?.letter?.title) {
+			fs.writeFileSync(path.join(publicDir, base, "about", "index.html"), renderAboutPage(about));
+		}
+		const folder = path.join(publicDir, base, "services");
+		fs.mkdirSync(folder, { recursive: true });
+		fs.writeFileSync(path.join(folder, "index.html"), renderServicesPage(locale, toTraditional));
 	}
 }
 

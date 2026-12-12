@@ -2085,7 +2085,6 @@ body.is-manual-glitch .terminal-window {
 /* ========== RESPONSIVE ========== */
 
 @media (max-width: 900px) {
-	body { overflow: hidden; }
 	.desk-surface {
 		display: grid;
 		place-items: center;
@@ -2094,6 +2093,8 @@ body.is-manual-glitch .terminal-window {
 		overflow: hidden;
 		padding-bottom: clamp(0.5rem, 1.5vw, 1.5rem);
 	}
+}
+@media (max-width: 1260px) {
 	.side-notes-layer {
 		display: block;
 		position: absolute;
@@ -2118,11 +2119,13 @@ body.is-manual-glitch .terminal-window {
 	}
 	.side-note[data-side="mobile"] {
 		left: 50%;
-		transform: translateX(calc(-50% + var(--note-mobile-x))) rotate(var(--note-tilt));
+		translate: calc(-50% + var(--note-mobile-x)) 0;
 	}
 	.side-note[data-side="mobile"]:hover {
-		transform: translateX(calc(-50% + var(--note-mobile-x))) rotate(calc(var(--note-tilt) * 0.45)) translateY(-2px);
+		transform: rotate(calc(var(--note-tilt) * 0.45)) translateY(-2px);
 	}
+}
+@media (max-width: 900px) {
 	.notebook-page {
 		width: 96vw; height: 94vh;
 		padding: 2rem 2.4rem 1.4rem 4.4rem;
@@ -2326,4 +2329,201 @@ body.is-manual-glitch .terminal-window {
 .intro-note::-webkit-scrollbar-thumb:hover,
 .services-note::-webkit-scrollbar-thumb:hover {
 	background: rgba(217,112,112,0.42);
+}
+
+/* A photo from the game, pinned into the existing ruled notebook. */
+.desk-surface {
+	/* A scrollIntoView call must move the document, never the hidden decorative layer. */
+	overflow: clip;
+	height: auto;
+	min-height: 100vh;
+	min-height: 100svh;
+	--pencil: #595554;
+	--red-line: #aa454d;
+	--pencil-light: #635e5b;
+	--link: #245b6d;
+	--pink-deep: #9d3449;
+}
+.desk-surface :is(a, button, select):focus-visible {
+	outline: 3px solid #185e85;
+	outline-offset: 3px;
+}
+.notebook-page {
+	height: auto;
+	max-height: none;
+	min-height: min(900px, 94svh);
+	padding-top: 1.8rem;
+	padding-bottom: 1rem;
+}
+.page-header { margin-bottom: .4rem; }
+.page-title { flex-wrap: wrap; gap: .35rem 1rem; align-items: baseline; }
+.creator-role { color: #614e48; font-size: .98rem; font-weight: 500; }
+.date-main { font-size: 1rem; }
+.weather-info, .entry-num { opacity: 1; }
+.game-note {
+	display: grid;
+	grid-template-columns: 34% minmax(0,1fr);
+	gap: clamp(1rem, 2vw, 1.75rem);
+	align-items: center;
+	padding: .75rem 0 .2rem;
+}
+.game-photo {
+	position: relative;
+	padding: .35rem .35rem 0;
+	background: #fffefa;
+	color: #214f62;
+	transform: rotate(-3deg);
+	box-shadow: 0 2px 7px #53403638, 0 0 0 1px #66503012;
+}
+.game-photo img { display: block; width: 100%; height: auto; }
+.game-photo figcaption { text-align: center; }
+.game-photo button { min-height: 2rem; font-size: .88rem; font-weight: 600; line-height: 1.3; padding: .2rem; }
+.game-photo button::after { content: ' ↻'; }
+.game-photo button::before { content: ''; position: absolute; inset: 0; }
+.game-photo button:focus-visible::before { outline: 3px solid #185e85; outline-offset: 3px; }
+.desk-surface .game-photo button:focus-visible { outline: none; }
+.game-photo button:hover { text-decoration: underline; }
+.game-photo button[aria-busy]::before { cursor: progress; }
+.photo-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.game-copy h2 { font-size: 1.52rem; line-height: 1.25; color: #503433; }
+.game-copy p { padding: .4rem 0; color: #473f38; line-height: 1.5; }
+.game-links, .creator-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .1rem 1.15rem;
+	font-size: .93rem;
+	color: var(--link);
+}
+.game-links a, .creator-links a {
+	display: inline-flex;
+	min-height: 2.5rem;
+	align-items: center;
+	text-decoration: underline;
+	text-decoration-color: #7c999e;
+	text-underline-offset: .24em;
+	text-decoration-thickness: 1px;
+}
+.game-links .play {
+	border-radius: 3px;
+	background: #23596a;
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+	padding: .4rem .8rem;
+	gap: .45rem;
+}
+.game-links .play:hover { background: #153c49; }
+.game-links a:not(.play):hover, .creator-links a:hover { text-decoration-thickness: 2px; color: #853037; }
+.creator-links { padding: .1rem 0 .4rem; border-bottom: 1px dashed #ae8c81; gap: 0 1.6rem; }
+.entries { gap: 0; }
+.entry { padding: .62rem .2rem; min-height: 44px; }
+.entry-title { font-weight: 600; }
+.entry-desc { font-size: .94rem; }
+.notebook-extras { min-height: 8rem; }
+.sticky-note { bottom: 1rem; left: auto; right: 12%; }
+.page-footer { position: relative; padding: 0 2rem 0 0; gap: .4rem; flex-wrap: wrap; }
+.page-ver { display: flex; align-items: center; gap: .4rem; }
+.date-row { padding-right: 7.2rem; gap: .55rem; flex-wrap: wrap; }
+.page-language { margin-left: auto; color: var(--link); font-size: .9rem; }
+.page-language select { min-height: 40px; margin-block: -6px; max-width: 100%; }
+.date-row .weather-info:empty { display: none; }
+.game-photo:has(button[hidden]) { padding-bottom: .35rem; }
+.entry[target="_blank"] .entry-arrow { transform: rotate(-45deg); }
+.music-btn { top: 1.35rem; }
+@media (max-width: 640px) {
+	.music-btn { top: .75rem; right: .5rem; min-width: 40px; min-height: 40px; justify-content: center; }
+	.date-row { gap: .25rem; padding-right: 2rem; font-size: .85rem; }
+	.date-main { font-size: .92rem; }
+	.page-language { font-size: .8rem; }
+	.page-language select { max-width: min(34vw, 9rem); }
+	.game-photo button::after { content: none; }
+	.game-photo button { min-height: 30px; }
+}
+@media (max-width: 430px) {
+	.date-row .weather-info { order: 1; font-size: .76rem; }
+}
+@media (max-width: 370px) {
+	.date-row .weather-info { position: absolute; right: 1rem; top: 3.5rem; max-width: calc(100% - 13rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+dialog.services-note {
+	position: fixed;
+	inset: 50% auto auto 50%;
+	margin: 0;
+	border: 0;
+	--red-line: #a63d4a;
+	overscroll-behavior: contain;
+	scroll-padding-top: 4rem;
+	padding-top: .7rem;
+}
+dialog.services-note::backdrop { background: #2a313c3b; }
+.services-note .profile-back { position: sticky; top: 0; left: auto; min-height: 40px; }
+.services-note .profile-kicker { margin-top: .6rem; }
+.services-note :is(.service-index,.profile-kicker,.services-footnote) { color: #903943; opacity: 1; }
+.services-note .service-note em { color: #504943; }
+
+/* Make room for the draggable notes and piano outside the links, even on a short screen. */
+@media (max-width: 1180px) {
+	.notebook-page { transform: none; }
+	.desk-surface .desk-odd-object { bottom: 5.6rem; left: 12%; }
+	.desk-piano { bottom: 2.9rem; width: 112px; left: 1rem; }
+	.sayori-sketch { width: 126px; height: 176px; right: .4rem; bottom: 4rem; }
+	.notebook-extras { min-height: 11rem; }
+	.sticky-note { right: 22%; bottom: 1rem; }
+}
+@media (max-width: 900px) {
+	.desk-surface { min-height: 100svh; }
+	.notebook-page { min-height: 94svh; }
+	.notebook-extras:has(.sticky-note) { min-height: 12rem; }
+}
+@media (max-width: 640px) {
+	.notebook-page { min-height: 100svh; padding: 1.2rem 1rem max(.55rem, env(safe-area-inset-bottom)) 2.55rem; }
+	.notebook-page::before { left: 1.85rem; }
+	.page-title { font-size: 1.55rem; column-gap: .7rem; }
+	.creator-role { font-size: .84rem; }
+	.page-header { margin-bottom: 0; padding-bottom: .55rem; }
+	.game-note { grid-template-columns: 42% minmax(0,1fr); gap: .55rem .85rem; }
+	.game-copy { display: contents; }
+	.game-photo { grid-row: 1 / 3; padding: .25rem .25rem 0; }
+	.game-photo button { font-size: .8rem; }
+	.game-copy h2 { font-size: 1.2rem; overflow-wrap: anywhere; align-self: end; }
+	.game-copy p { padding: 0; align-self: start; font-size: .92rem; }
+	.game-links { grid-column: 1/-1; gap: 0 1rem; }
+	.game-links, .creator-links { font-size: .875rem; }
+	.game-links .play { padding: .4rem .62rem; }
+	.creator-links { gap: 0 1rem; }
+	.page-content { gap: .25rem; }
+	.entry { gap: .4rem; padding: .45rem 0; }
+	.entry-desc { font-size: .87rem; }
+	.page-footer { padding-right: 2.1rem; }
+	.page-ver { gap: .1rem; }
+	.sticky-note { bottom: 1.25rem; left: auto; right: 28%; }
+	.desk-piano { width: 80px; bottom: 3.5rem; left: .5rem; }
+	.desk-surface .desk-odd-object { left: .65rem; bottom: 9.5rem; }
+	.desk-surface .sayori-sketch { width: 100px; height: 150px; }
+	.page-footer .garden-backdoor { margin: 0; width: 32px; }
+}
+@media (max-width: 370px) {
+	.notebook-page { padding-inline: 2rem .85rem; }
+	.notebook-page::before { left: 1.5rem; }
+	.creator-role { flex-basis: 100%; }
+	.game-note { grid-template-columns: 40% minmax(0,1fr); }
+	.game-copy h2 { font-size: 1.05rem; }
+	.game-links,.creator-links { column-gap: .75rem; }
+
+	.desk-surface .sayori-sketch { right: 0; width: 82px; height: 123px; }
+}
+
+/* Leave the notebook links and the tear handle clear after guestbook content arrives. */
+.side-note-tear { height: 1.65rem; top: -.95rem; color: #654331; font-size: .75rem; }
+@media (max-width: 1260px) {
+	.side-note[data-side="mobile"] { left: 39%; bottom: 5rem; height: 6.5rem; max-width: 49vw; }
+	.desk-surface:has(.side-note) .sticky-note { bottom: 3rem; right: 13%; }
+	.desk-surface:has(.side-note) .notebook-extras { min-height: 14rem; }
+}
+@media (max-width: 820px) {
+	.side-note[data-side="mobile"] { left: 50%; }
+	.desk-surface:has(.side-note) .sticky-note { bottom: 11.75rem; right: 27%; }
+	.desk-surface:has(.side-note) .notebook-extras { min-height: 20.75rem; }
 }

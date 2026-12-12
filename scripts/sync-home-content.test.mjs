@@ -15,7 +15,11 @@ try {
 	const scriptDest = path.join(homeRoot, "scripts", "sync-home-content.mjs");
 	fs.mkdirSync(path.dirname(scriptDest), { recursive: true });
 	fs.copyFileSync(scriptPath, scriptDest);
-	for (const file of ["render-social-page.mjs", "social-page.html", "resume-content.mjs", "render-resume-page.mjs", "resume-page.html"]) {
+	for (const file of [
+		"render-home-page.mjs", "home-page.html", "render-about-page.mjs",
+		"render-services-page.mjs", "services-content.mjs", "services-page.html",
+		"render-social-page.mjs", "social-page.html", "resume-content.mjs", "render-resume-page.mjs", "resume-page.html",
+	]) {
 		fs.copyFileSync(path.join(path.dirname(scriptPath), file), path.join(homeRoot, "scripts", file));
 	}
 	fs.cpSync(path.join(path.resolve(path.dirname(scriptPath), ".."), "node_modules", "opencc-js"), path.join(homeRoot, "node_modules", "opencc-js"), { recursive: true });

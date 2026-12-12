@@ -4,9 +4,16 @@
 	"type": "module",
 	"scripts": {
 		"pretest": "node scripts/build-manifesto.mjs",
-		"test": "node --test scripts/*.test.mjs functions/**/*.test.mjs"
+		"test": "node --test scripts/*.test.mjs functions/**/*.test.mjs",
+		"build:notebook": "esbuild public/script.notebook.js --minify --charset=utf8 --outfile=public/script.notebook.min.js && esbuild public/styles.notebook.css --minify --charset=utf8 --outfile=public/styles.notebook.min.css",
+		"test:browser": "node scripts/check-creator-paths.mjs"
 	},
 	"dependencies": {
 		"opencc-js": "1.4.2"
+	},
+	"devDependencies": {
+		"axe-core": "4.14.1",
+		"esbuild": "0.27.7",
+		"playwright": "1.62.1"
 	}
 }

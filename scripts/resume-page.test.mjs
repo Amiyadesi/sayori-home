@@ -25,6 +25,7 @@ test("every résumé edition is a complete static document", () => {
 		assert.equal(html.match(/<li class="log-entry/g)?.length, 13, locale.id);
 		assert.match(html, /<main class="desktop" id="main-content">/);
 		assert.match(html, /data-sayori-analytics-site="resume"/);
+		assert.doesNotMatch(html, /classList\.add\("(?:js|desktop-mode)"\)/, `${locale.id} must remain readable if the module fails`);
 		assert.doesNotMatch(html, /paper-|p34-/, `${locale.id} must not load Project 34`);
 		assert.doesNotMatch(html, /print-identity/, `${locale.id} must not include private identity`);
 		assert.doesNotMatch(html, /\{\{\w+\}\}/, `${locale.id} has an unfilled placeholder`);

@@ -255,7 +255,6 @@ export function renderResumePage({ data, text, locale, mode = "public", privateI
 		copyright: escapeHtml(text.ui.copyright),
 		analytics: isPrivate ? "" : '<script defer src="/analytics.notebook.js?v=20260807-perf2"></script>',
 		head: isPrivate ? `<link rel="stylesheet" href="${escapeHtml(asset("/resume/resume.css"))}" />` : [
-			'<script>document.documentElement.classList.add("js");if(matchMedia("(min-width: 720px) and (min-height: 540px)").matches)document.documentElement.classList.add("desktop-mode");</script>',
 			`<script src="/i18n-bootstrap.js?v=${RESUME_ASSET_VERSION}"></script>`,
 			"<style>html[data-sayori-i18n-pending] body{visibility:hidden}</style>",
 			`<script defer src="/i18n-router.js?v=${RESUME_ASSET_VERSION}"></script>`,

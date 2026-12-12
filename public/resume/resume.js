@@ -3,7 +3,7 @@ const ui = JSON.parse(document.getElementById("resume-ui")?.textContent || "{}")
 const desktop = document.querySelector(".desktop");
 const tray = document.querySelector(".tray");
 const menuItems = [...document.querySelectorAll(".menu-item")];
-const desktopQuery = matchMedia("(min-width: 720px) and (min-height: 540px)");
+const desktopQuery = matchMedia("(min-width: 1000px) and (min-height: 660px)");
 const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const MOTION_KEY = "sayori:resume-motion";
 const INTRO_KEY = "sayori:resume-intro-seen";
@@ -14,6 +14,7 @@ const openOrder = [];
 let zTop = 20;
 let selected = 0;
 let introTimer = 0;
+let introEvents;
 
 const store = {
 	get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -64,22 +65,22 @@ function applyMode() {
 	const wasDesktop = isDesktop();
 	root.classList.toggle("desktop-mode", desktopQuery.matches);
 	if (wasDesktop === isDesktop()) return;
+	const active = hashWindow();
+	openOrder.length = 0;
 	for (const win of windows.values()) {
 		win.el.style.left = win.el.style.top = win.el.style.zIndex = "";
 		win.placed = false;
-		win.el.classList.remove("is-max", "is-minimized");
+		win.dragged = false;
+		win.el.classList.remove("is-open", "is-minimized");
+		setMax(win, false);
 		removeChip(win);
 		hideGhosts(win);
-		if (!isDesktop() && PRIMARY.includes(win.id)) win.el.classList.remove("is-open");
 	}
-	root.classList.remove("sheet-open");
+	syncSheet();
 	if (isDesktop()) {
 		for (const id of PRIMARY) open(id, { focus: false, animate: false, history: false });
-		for (const id of [...openOrder]) if (!PRIMARY.includes(id)) place(windows.get(id));
-	} else {
-		openOrder.length = 0;
-		for (const win of windows.values()) win.el.classList.remove("is-open");
 	}
+	if (active) open(active, { animate: false, history: false });
 }
 
 function clamp(value, min, max) {
@@ -91,7 +92,7 @@ function place(win, anchor) {
 	const vw = innerWidth;
 	const vh = innerHeight;
 	const titleRight = document.querySelector(".title")?.getBoundingClientRect().right || 0;
-	const left = Math.max(titleRight + 32, vw * 0.3);
+	const left = Math.max(titleRight + 24, vw * 0.3);
 	const width = el.offsetWidth;
 	const height = Math.min(el.offsetHeight, vh - 120);
 	let x;
@@ -100,7 +101,7 @@ function place(win, anchor) {
 		x = left;
 		y = clamp(vh * 0.06, 24, 72);
 	} else if (win.id === "awards") {
-		x = vw - width - clamp(vw * 0.04, 24, 72);
+		x = vw - width - clamp(vw * 0.03, 24, 72);
 		y = clamp(vh * 0.38, 120, vh - height - 72);
 	} else if (anchor) {
 		const box = anchor.getBoundingClientRect();
@@ -138,6 +139,23 @@ function originFor(id) {
 	return parent ? document.querySelector(`#${parent} [data-open="${id}"]`) : null;
 }
 
+// Only the front sheet participates in focus navigation on small screens.
+function syncSheet() {
+	const active = isDesktop() ? null : topWindow();
+	root.classList.toggle("sheet-open", Boolean(active));
+	for (const el of document.querySelectorAll(".title, .hud, .resume-footer")) el.inert = Boolean(active);
+	for (const { el } of windows.values()) {
+		el.inert = Boolean(active && active.el !== el);
+		if (active?.el === el) {
+			el.setAttribute("role", "dialog");
+			el.setAttribute("aria-modal", "true");
+		} else {
+			el.removeAttribute("role");
+			el.removeAttribute("aria-modal");
+		}
+	}
+}
+
 function open(id, { focus = true, animate = true, history: push = true, anchor = null } = {}) {
 	const win = windows.get(id);
 	if (!win) return;
@@ -147,26 +165,26 @@ function open(id, { focus = true, animate = true, history: push = true, anchor =
 		return;
 	}
 	const { el } = win;
-	if (win.chip) removeChip(win);
+	if (push) win.opener = anchor;
+	const minimized = Boolean(win.chip);
+	if (minimized) removeChip(win);
 	el.classList.remove("is-minimized");
-	if (el.classList.contains("is-open")) {
-		if (isDesktop()) {
-			front(win);
-			if (!reduced()) flash(el);
-		}
+	if (!isDesktop()) {
+		el.classList.add("is-open");
+		front(win);
+		syncSheet();
+	} else if (el.classList.contains("is-open")) {
+		if (minimized) fitWindow(win);
+		front(win);
+		if (!reduced()) flash(el);
 	} else {
 		el.classList.add("is-open");
-		if (isDesktop()) {
-			if (!win.placed) place(win, anchor);
-			front(win);
-			if (animate && !reduced()) {
-				el.classList.add("is-opening");
-				el.addEventListener("animationend", () => el.classList.remove("is-opening"), { once: true });
-				flyGhosts(win, anchor || originFor(id));
-			}
-		} else {
-			openOrder.push(id);
-			root.classList.add("sheet-open");
+		if (!win.placed) place(win, anchor);
+		front(win);
+		if (animate && !reduced()) {
+			el.classList.add("is-opening");
+			el.addEventListener("animationend", () => el.classList.remove("is-opening"), { once: true });
+			flyGhosts(win, anchor || originFor(id));
 		}
 	}
 	if (push && location.hash !== `#${id}`) history.pushState({ resumeWindow: id }, "", `#${id}`);
@@ -183,14 +201,25 @@ function flash(el) {
 function close(id, { restoreFocus = true } = {}) {
 	const win = windows.get(id);
 	if (!win || isInline(id)) return;
-	win.el.classList.remove("is-open", "is-max", "is-minimized");
+	win.el.classList.remove("is-open", "is-minimized");
+	setMax(win, false);
 	removeChip(win);
 	hideGhosts(win);
 	const index = openOrder.indexOf(id);
 	if (index >= 0) openOrder.splice(index, 1);
-	if (!isDesktop() && !openOrder.length) root.classList.remove("sheet-open");
+	if (!isDesktop()) syncSheet();
 	if (location.hash === `#${id}`) history.replaceState(null, "", `${location.pathname}${location.search}`);
-	if (restoreFocus) (originFor(id) || menuItems[0])?.focus({ preventScroll: true });
+	if (restoreFocus) {
+		const target = win.opener || originFor(id);
+		const visible = target?.getClientRects().length && !target.closest("[inert]");
+		(visible ? target : topWindow()?.el || menuItems[0])?.focus();
+	}
+}
+
+function dismiss(id) {
+	// Unwind the entry created by open(), never leave a direct deep link.
+	if (!isDesktop() && history.state?.resumeWindow === id) history.back();
+	else close(id);
 }
 
 function minimize(win) {
@@ -216,13 +245,13 @@ function removeChip(win) {
 	if (!tray.children.length) tray.hidden = true;
 }
 
-function toggleMax(win) {
-	const max = win.el.classList.toggle("is-max");
+function setMax(win, max) {
+	win.el.classList.toggle("is-max", max);
 	const button = win.el.querySelector('[data-control="maximize"]');
 	const label = ui.controls?.[max ? "restore" : "maximize"] || "";
 	button.setAttribute("aria-label", label);
 	button.title = label;
-	front(win);
+	if (!max && isDesktop() && win.el.classList.contains("is-open")) fitWindow(win);
 }
 
 function ensureGhosts(win) {
@@ -316,9 +345,10 @@ function startDrag(win, event) {
 		animateGhosts(win, () => win.settle || 0);
 	}
 	const move = (next) => {
+		win.dragged = true;
 		moveTo(win,
-			clamp(start.left + next.clientX - start.x, 8 - win.el.offsetWidth / 2, innerWidth - win.el.offsetWidth / 2),
-			clamp(start.top + next.clientY - start.y, 0, innerHeight - 48));
+			clamp(start.left + next.clientX - start.x, 0, innerWidth - win.el.offsetWidth),
+			clamp(start.top + next.clientY - start.y, 0, innerHeight - win.el.offsetHeight));
 		if (animated) record(win);
 	};
 	const stop = () => {
@@ -343,12 +373,14 @@ for (const win of windows.values()) {
 		if (event.target.closest("button")) return;
 		startDrag(win, event);
 	});
-	win.el.addEventListener("pointerdown", () => { if (isDesktop() && win.el.classList.contains("is-open")) front(win); });
+	const raise = () => { if (isDesktop() && topWindow() !== win) front(win); };
+	win.el.addEventListener("pointerdown", raise);
+	win.el.addEventListener("focusin", raise);
 	win.el.querySelector(".win-controls").addEventListener("click", (event) => {
 		const control = event.target.closest("[data-control]")?.dataset.control;
-		if (control === "close") close(win.id);
+		if (control === "close") dismiss(win.id);
 		if (control === "minimize") minimize(win);
-		if (control === "maximize") toggleMax(win);
+		if (control === "maximize") setMax(win, !win.el.classList.contains("is-max"));
 	});
 }
 
@@ -379,6 +411,14 @@ document.addEventListener("click", (event) => {
 	event.preventDefault();
 	if (root.classList.contains("intro-run")) finishIntro();
 	const parent = trigger.closest(".win");
+	if (!isDesktop() && trigger.closest(".work-back")) {
+		if (openOrder.at(-2) === "works") return dismiss(parent.id);
+		// A direct link or a proof from Skills has no Works sheet underneath.
+		history.replaceState(history.state?.resumeWindow ? { resumeWindow: id } : null, "", `#${id}`);
+		close(parent.id, { restoreFocus: false });
+		open(id, { history: false });
+		return;
+	}
 	open(id, { anchor: parent && parent.id !== id ? trigger : null });
 });
 
@@ -414,7 +454,17 @@ document.addEventListener("keydown", (event) => {
 		const win = topWindow();
 		if (win) {
 			event.preventDefault();
-			close(win.id);
+			dismiss(win.id);
+		}
+		return;
+	}
+	if (event.key === "Tab" && root.classList.contains("sheet-open")) {
+		const sheet = topWindow().el;
+		const items = [...sheet.querySelectorAll("a[href], button")].filter((el) => el.getClientRects().length);
+		const first = items[0], last = items.at(-1);
+		if (event.shiftKey ? event.target === sheet || event.target === first : event.target === last) {
+			event.preventDefault();
+			(event.shiftKey ? last : first)?.focus();
 		}
 		return;
 	}
@@ -434,19 +484,34 @@ document.addEventListener("keydown", (event) => {
 });
 
 function hashWindow() {
-	const id = decodeURIComponent(location.hash.slice(1));
+	let id;
+	try { id = decodeURIComponent(location.hash.slice(1)); } catch { return ""; }
 	return windows.has(id) ? id : "";
 }
 
 addEventListener("popstate", () => {
 	const id = hashWindow();
 	const top = topWindow();
+	if (!isDesktop()) {
+		if (!id || isInline(id) || openOrder.includes(id)) {
+			while (openOrder.length && openOrder.at(-1) !== id) close(openOrder.at(-1));
+			const target = top?.opener;
+			if (id && target?.closest(".win")?.id === id) {
+				// Fragment navigation can focus the whole sheet after popstate.
+				requestAnimationFrame(() => {
+					if (document.activeElement === windows.get(id).el) target.focus();
+				});
+			} else if (isInline(id)) open(id, { history: false });
+		} else open(id, { history: false });
+		return;
+	}
 	if (top && top.id !== id && !PRIMARY.includes(top.id)) close(top.id, { restoreFocus: false });
 	if (id) open(id, { history: false });
 });
 
 function runIntro({ force = false } = {}) {
 	clearTimeout(introTimer);
+	introEvents?.abort();
 	if (!force && (reduced() || store.get(INTRO_KEY) || hashWindow() || !isDesktop())) {
 		finishIntro();
 		return;
@@ -461,27 +526,26 @@ function runIntro({ force = false } = {}) {
 		if (event.type === "keydown" && ["Shift", "Control", "Alt", "Meta", "Tab"].includes(event.key)) return;
 		finishIntro();
 	};
-	addEventListener("keydown", skip, { once: true });
-	addEventListener("pointerdown", skip, { once: true });
-	introTimer = setTimeout(() => {
-		removeEventListener("keydown", skip);
-		removeEventListener("pointerdown", skip);
-		finishIntro();
-	}, 1500);
+	introEvents = new AbortController();
+	addEventListener("keydown", skip, { signal: introEvents.signal });
+	addEventListener("pointerdown", skip, { signal: introEvents.signal });
+	introTimer = setTimeout(finishIntro, 1500);
 }
 
 function finishIntro() {
 	clearTimeout(introTimer);
+	introEvents?.abort();
 	const playing = root.classList.contains("intro-run");
 	root.classList.remove("intro-run");
 	store.set(INTRO_KEY, "1");
 	if (!isDesktop()) {
 		const id = hashWindow();
-		if (id && !PRIMARY.includes(id)) open(id, { history: false, focus: false });
+		if (id) open(id, { history: false });
 		return;
 	}
 	open("whoami", { focus: false, history: false, animate: playing });
-	setTimeout(() => {
+	introTimer = setTimeout(() => {
+		if (!isDesktop()) return;
 		open("awards", { focus: false, history: false, animate: playing });
 		const id = hashWindow();
 		if (id && !PRIMARY.includes(id)) open(id, { history: false });
@@ -520,23 +584,28 @@ function pollPad() {
 	}
 	if (edge(1)) {
 		const win = topWindow();
-		if (win) close(win.id);
+		if (win) dismiss(win.id);
 	}
 	padFrame = requestAnimationFrame(pollPad);
 }
 addEventListener("gamepadconnected", () => { if (!padFrame) padFrame = requestAnimationFrame(pollPad); });
 addEventListener("focus", () => { if (!padFrame && navigator.getGamepads?.().some(Boolean)) padFrame = requestAnimationFrame(pollPad); });
 
+function fitWindow(win) {
+	if (win.chip || win.el.classList.contains("is-max")) return;
+	if (!win.dragged && PRIMARY.includes(win.id)) return place(win);
+	moveTo(win, clamp(win.x, 8, innerWidth - win.el.offsetWidth - 8), clamp(win.y, 8, innerHeight - win.el.offsetHeight - 8));
+}
+
 addEventListener("resize", () => {
 	if (!isDesktop()) return;
-	for (const id of openOrder) {
-		const win = windows.get(id);
-		moveTo(win, clamp(win.x, 8, innerWidth - win.el.offsetWidth - 8), clamp(win.y, 8, innerHeight - 64));
-	}
+	for (const id of openOrder) fitWindow(windows.get(id));
 }, { passive: true });
 
 applyMotion();
 motionQuery.addEventListener?.("change", applyMotion);
+// Keep the complete, scrollable document if this module never loads.
+root.classList.add("js");
 root.classList.toggle("desktop-mode", desktopQuery.matches);
 desktopQuery.addEventListener?.("change", applyMode);
 select(0);

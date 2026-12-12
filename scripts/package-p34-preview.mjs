@@ -32,7 +32,8 @@ export function packageJourney(homePublic,blogBuild,output){
         .replace("post ? post.href : '/?paper=0617'","post ? post.href : '/writing/?paper=0617'")
         .replace("if (ownNote) { cleanup(); location.assign('/'); return; }","if (site === 'blog') { cleanup(); location.assign('https://blog.sayori.org/'); return; }");
       // Do not prefetch the original blog's comments; her guestbook loads only when opened.
-      if(entry.name.startsWith('script.notebook.'))after=after.replace(/runWhenIdle\(loadGuestbookNotes,\s*(?:3000|3e3)\);?/g,'');
+      // A minified call can sit inside a comma expression. Leave a valid operand.
+      if(entry.name.startsWith('script.notebook.'))after=after.replace(/runWhenIdle\(loadGuestbookNotes,\s*(?:3000|3e3)\)/g,'void 0');
       if(entry.name.endsWith('.html'))after=after.replace(/<script\b[^>]*src=["'][^"']*(?:analytics|umami)\.notebook\.js[^"']*["'][^>]*>\s*<\/script>/g,'');
       if(after!==before)fs.writeFileSync(file,after);
     }

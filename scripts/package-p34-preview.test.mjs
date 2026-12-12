@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { Script } from 'node:vm';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,6 +14,7 @@ test('review package keeps the journey on one origin without changing source or 
   fs.writeFileSync(path.join(home,'p34-space.js'),source);
   const desk='initDesk(); runWhenIdle(loadGuestbookNotes, 3000);';
   fs.writeFileSync(path.join(home,'script.notebook.js'),desk);
+  fs.copyFileSync(new URL('../public/script.notebook.min.js',import.meta.url),path.join(home,'script.notebook.min.js'));
   fs.writeFileSync(path.join(home,'index.html'),'<a href="/?paper=0617">入口</a><script defer src="/analytics.notebook.js"></script>');
   fs.writeFileSync(path.join(home,'_headers'),'/*\n  X-Content-Type-Options: nosniff\n');
   fs.writeFileSync(path.join(blog,'her-space.json'),JSON.stringify([{slug:'long-way'}]));
@@ -26,7 +28,10 @@ test('review package keeps the journey on one origin without changing source or 
   assert.match(emitted,/href="\/writing\/\?paper=0617"/);
   assert.equal(fs.readFileSync(path.join(home,'p34-space.js'),'utf8'),source);
   assert.equal(fs.readFileSync(path.join(home,'script.notebook.js'),'utf8'),desk);
-  assert.equal(fs.readFileSync(path.join(out,'script.notebook.js'),'utf8'),'initDesk(); ');
+  assert.equal(fs.readFileSync(path.join(out,'script.notebook.js'),'utf8'),'initDesk(); void 0;');
+  const packed=fs.readFileSync(path.join(out,'script.notebook.min.js'),'utf8');
+  assert.doesNotMatch(packed,/runWhenIdle\(loadGuestbookNotes/);
+  assert.doesNotThrow(()=>new Script(packed));
   assert.ok(emitted.includes("if (site === 'blog') { cleanup(); location.assign('https://blog.sayori.org/'); return; }"));
   assert.doesNotMatch(fs.readFileSync(path.join(out,'index.html'),'utf8'),/analytics/);
   const note=fs.readFileSync(path.join(out,'notes/long-way/index.html'),'utf8');

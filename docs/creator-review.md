@@ -1,5 +1,7 @@
 # 从书桌到作品 · 2026-12-12 浏览器回归
 
+[第二轮继续检查了游戏目录、简历与日记入口](game-discovery.md)
+
 本次以主站 `98d68a8`、博客 `ef5d39f`、内容 `6d010e1` 和 GeoScore `2f7b1cd` 为对照。改动保存在四个仓库的 `codex/creator-discovery-20261212` 分支，未部署。构建前请检出配套的 [内容分支](https://github.com/Amiyadesi/sayori-articles/tree/codex/creator-discovery-20261212) 和 [博客分支](https://github.com/Amiyadesi/sayori-blog/tree/codex/creator-discovery-20261212)，防止旧文案遮蔽新的入口
 
 ## 访客路径与取舍

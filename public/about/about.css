@@ -41,6 +41,25 @@ a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
 button { font: inherit; border: none; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; color: inherit; }
 
+.about-page {
+	--red-line: #9f404c;
+	--pencil: #635d55;
+	overflow-wrap: anywhere;
+}
+.about-page :is(a, button, summary, select):focus-visible {
+	outline: 3px solid #245771;
+	outline-offset: 3px;
+	border-radius: 3px;
+}
+.about-page :is(a, button, summary, section) { scroll-margin-block: 1rem; }
+.about-page .desk-surface {
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	padding-block: 0.9rem 2rem;
+}
+.about-page .letter-paper { min-width: 0; padding-left: clamp(2.4rem, 5.5vw, 3.5rem); }
+
 /* ---------- desk backdrop (same recipe as home) ---------- */
 
 .desk-surface {
@@ -114,15 +133,43 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 	box-shadow: 0 2px 5px rgba(40,50,60,0.3);
 }
 
-/* back link sits on the desk, above the letter */
+/* Use real language links until the shared router installs its selector. */
+.desk-toolbar {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	width: min(720px, 100%);
+	margin-bottom: 0.65rem;
+	color: #203f50;
+	font-size: 0.9rem;
+}
+.desk-toolbar summary, .desk-toolbar select { min-height: 2.75rem; cursor: pointer; }
+.desk-toolbar summary { line-height: 2.75rem; }
+.desk-toolbar :is(select, details) { flex-shrink: 0; width: 9rem; }
+.desk-toolbar details { text-align: right; }
+html:lang(de) .desk-toolbar :is(select, details) { width: 6.5rem; }
+@media (max-width: 380px) {
+	.desk-toolbar { gap: 0.25rem; }
+	.desk-toolbar :is(select, details) { width: 7rem; }
+	html:lang(pt-BR) .desk-toolbar :is(select, details) { width: 9rem; }
+}
+.desk-toolbar details div {
+	text-align: left;
+	position: absolute;
+	top: 100%;
+	right: 0;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	box-shadow: 0 6px 18px var(--shadow);
+}
+.desk-toolbar details a { display: block; padding: .6rem 1rem; }
 .desk-back {
-	position: fixed;
-	top: clamp(0.8rem, 2.4vh, 1.6rem);
-	left: clamp(0.8rem, 2.4vw, 1.6rem);
-	z-index: 10;
 	display: inline-flex;
 	align-items: center;
-	min-height: 2.3rem;
+	min-height: 2.75rem;
 	padding: 0.36rem 0.9rem;
 	border: 1px solid rgba(217,112,112,0.62);
 	border-radius: 999px;
@@ -175,6 +222,16 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 	line-height: 1.75;
 	color: rgba(42,42,42,0.78);
 }
+
+.letter-shortcuts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.3rem;
+	padding-top: 0.5rem;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+.letter-shortcuts a { display: inline-block; padding: 0.65rem 0; }
 
 /* ---------- letter sections ---------- */
 
@@ -246,7 +303,7 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 }
 .letter-list a,
 .letter-section p a {
-	color: #2f7ba0;
+	color: #245f7b;
 	text-decoration: underline wavy rgba(107,169,196,0.55) 1px;
 	text-underline-offset: 3px;
 	transition: color 0.18s ease;
@@ -275,7 +332,7 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 	transform: rotate(0.4deg);
 }
 .letter-ps a {
-	color: #2f7ba0;
+	color: #245f7b;
 	text-decoration: underline wavy rgba(107,169,196,0.55) 1px;
 	text-underline-offset: 3px;
 }
@@ -313,6 +370,7 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 .letter-faq details[open] { background: rgba(255,255,255,0.66); }
 .letter-faq summary {
 	cursor: pointer;
+	min-height: 1.5rem;
 	font-size: 0.95rem;
 	font-weight: 600;
 	color: rgba(42,42,42,0.88);
@@ -351,9 +409,21 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 	color: #315d70;
 	margin-bottom: 0.7rem;
 }
+.email-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 0.8rem;
+	margin-bottom: 0.85rem;
+}
+.email-row [role="status"], .copy-email {
+	font-size: .9rem;
+	color: #245f7b;
+}
+.copy-email { text-decoration: underline; text-underline-offset: 0.25rem; min-height: 2.75rem; }
 .contact-email {
 	display: inline-block;
-	margin-bottom: 0.85rem;
+	line-height: 2.5rem;
 	font-family: var(--mono-font);
 	font-size: 0.98rem;
 	font-weight: 600;
@@ -363,7 +433,7 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 	cursor: pointer;
 	transition: color 0.18s ease, border-color 0.18s ease;
 }
-.contact-email:hover { color: #b34f5e; border-color: #b34f5e; }
+.contact-email:hover { color: #7f2534; border-color: currentColor; }
 .contact-links {
 	display: flex;
 	flex-wrap: wrap;
@@ -372,7 +442,8 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 .contact-links a {
 	display: inline-flex;
 	align-items: center;
-	padding: 0.3rem 0.78rem;
+	padding: 0.45rem 0.78rem;
+	min-height: 2.5rem;
 	border: 1px solid rgba(107,169,196,0.5);
 	border-radius: 999px;
 	background: rgba(255,255,255,0.55);
@@ -392,23 +463,27 @@ button { font: inherit; border: none; background: none; cursor: pointer; -webkit
 /* ---------- footer ---------- */
 
 .desk-foot {
-	position: fixed;
-	right: clamp(0.9rem, 2.4vw, 1.6rem);
-	bottom: clamp(0.7rem, 2vh, 1.2rem);
-	z-index: 10;
-	font-size: 0.8rem;
-	color: rgba(42,42,42,0.55);
-	text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	padding: 0.7rem 1rem max(1rem, env(safe-area-inset-bottom));
+	gap: 0.4rem 1.1rem;
+	color: #274659;
+	text-align: center;
+	font-size: .86rem;
 }
-.desk-foot a { color: inherit; opacity: 0.85; }
-.desk-foot a:hover { opacity: 1; text-decoration: underline; }
+.desk-foot a { display: inline-block; text-decoration: underline; line-height: 2.5rem; }
 
 /* ---------- responsive & motion ---------- */
+
+@media (max-width: 820px) {
+	.about-page .letter-paper { animation: none; transform: none; }
+}
 
 @media (max-width: 640px) {
 	.letter-paper { animation: none; transform: none; }
 	.letter-sign { text-align: left; }
-	.desk-foot { position: static; text-align: center; margin-top: 1.6rem; text-shadow: none; }
 	.desk-surface { padding-bottom: 2.5rem; }
 }
 

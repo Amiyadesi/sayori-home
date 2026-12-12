@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="{{lang}}">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{{title}}</title>
+		<meta name="description" content="{{description}}" />
+		<meta name="robots" content="index, follow, max-image-preview:large" />
+		<link rel="canonical" href="{{canonical}}" />
+		{{alternates}}
+		<link rel="alternate" hreflang="x-default" href="https://sayori.org/services/" />
+		<link rel="icon" href="/favicon.png" type="image/png" />
+		<link rel="stylesheet" href="/services/services.css?v=20261212-static" />
+		<script src="/i18n-bootstrap.js?v=20261211-desk2"></script>
+		<script defer src="/i18n-router.js?v=20261123-home9"></script>
+		<script defer src="/services/services-i18n.js?v=20261212-static"></script>
+		<meta property="og:site_name" content="{{siteName}}" />
+		<meta property="og:title" content="{{title}}" />
+		<meta property="og:description" content="{{description}}" />
+		<meta property="og:url" content="{{canonical}}" />
+		<meta property="og:locale" content="{{ogLocale}}" />
+		<meta property="og:type" content="website" />
+		<meta property="og:image" content="https://sayori.org/assets/generated/sayori-lineart.webp" />
+		<script type="application/ld+json">{{schema}}</script>
+	</head>
+	<body>
+		<header class="site-header">
+			<a class="brand" href="{{home}}"><span class="brand-mark" aria-hidden="true">A</span>{{siteName}}</a>
+			<nav class="top-nav" aria-label="{{navLabel}}">
+				{{navLinks}}
+				<details data-sayori-language>
+					<summary>{{localeLabel}}</summary>
+					{{languageLinks}}
+				</details>
+			</nav>
+		</header>
+
+		<main id="main-content">
+			<section class="hero" aria-labelledby="page-title">
+				<div class="hero-inner">
+					<div class="hero-copy">
+						<p class="eyebrow">{{eyebrow}}</p>
+						<h1 id="page-title">{{heading}}</h1>
+						<p class="lead">{{lead}}</p>
+						<p class="hero-note">{{note}}</p>
+						<div class="status-key" aria-label="{{legend}}">
+							{{statuses}}
+						</div>
+					</div>
+					<img class="hero-art" src="/assets/generated/sayori-lineart-512.webp?v=20260807-perf" srcset="/assets/generated/sayori-lineart-256.webp?v=20260807-perf 256w, /assets/generated/sayori-lineart-512.webp?v=20260807-perf 512w, /assets/generated/sayori-lineart.webp 1024w" sizes="(max-width: 760px) 180px, 320px" width="512" height="512" alt="" loading="lazy" decoding="async" />
+				</div>
+			</section>
+
+			<section class="content-band" id="service-status" aria-labelledby="service-status-title">
+				<div class="section-inner">
+					<header class="section-heading">
+						<h2 id="service-status-title">{{currentTitle}}</h2>
+						<p>{{currentIntro}}</p>
+					</header>
+					<div class="service-grid">
+						{{services}}
+					</div>
+					<div class="source-note">
+						<strong>{{sourceTitle}}</strong>
+						{{sourceBody}}
+					</div>
+				</div>
+			</section>
+
+			<section class="content-band" id="planned-services" aria-labelledby="planned-services-title">
+				<div class="section-inner">
+					<header class="section-heading">
+						<h2 id="planned-services-title">{{plansTitle}}</h2>
+						<p>{{plansIntro}}</p>
+					</header>
+					<div class="plan-grid">
+						{{plans}}
+					</div>
+				</div>
+			</section>
+
+			<section class="content-band" id="operating-boundaries" aria-labelledby="operating-boundaries-title">
+				<div class="section-inner">
+					<header class="section-heading">
+						<h2 id="operating-boundaries-title">{{boundariesTitle}}</h2>
+						<p>{{boundariesIntro}}</p>
+					</header>
+					<div class="boundary-grid">
+						<ul class="boundary-list">
+							{{boundaries}}
+						</ul>
+						<aside class="private-note">
+							<h3>{{asideTitle}}</h3>
+							{{asideBody}}
+							<div class="service-links">
+								{{asideLinks}}
+							</div>
+						</aside>
+					</div>
+				</div>
+			</section>
+
+			<section class="content-band" aria-labelledby="faq-title">
+				<div class="section-inner">
+					<header class="section-heading">
+						<h2 id="faq-title">{{faqTitle}}</h2>
+						<p>{{faqIntro}}</p>
+					</header>
+					<div class="faq-list">
+						{{questions}}
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<p>{{footer}}</p>
+			<nav aria-label="{{footerLabel}}">
+				{{footerLinks}}
+			</nav>
+		</footer>
+	</body>
+</html>

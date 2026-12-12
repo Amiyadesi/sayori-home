@@ -27,6 +27,7 @@ html {
 
 body {
 	margin: 0;
+	overflow-wrap: anywhere;
 	background-color: var(--desk);
 	background-image:
 		radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.24), transparent 42%),
@@ -93,10 +94,26 @@ summary:focus-visible {
 
 .top-nav {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.65rem;
 	font-size: 0.9rem;
 	font-weight: 650;
+}
+
+.top-nav details[open] {
+	flex-basis: 100%;
+}
+
+.top-nav details a {
+	display: inline-block;
+	margin-top: 0.5rem;
+}
+
+.top-nav select,
+.top-nav summary {
+	min-height: 2.5rem;
+	cursor: pointer;
 }
 
 .top-nav a {
@@ -116,7 +133,6 @@ summary:focus-visible {
 
 .hero {
 	position: relative;
-	min-height: 33rem;
 	overflow: hidden;
 }
 
@@ -125,12 +141,11 @@ summary:focus-visible {
 	z-index: 1;
 	display: flex;
 	align-items: center;
-	min-height: 33rem;
-	padding-block: 3.8rem 6rem;
+	padding-block: 2.25rem 3rem;
 }
 
 .hero-copy {
-	max-width: 45rem;
+	max-width: min(45rem, 75%);
 }
 
 .eyebrow {
@@ -154,7 +169,7 @@ p {
 }
 
 h1 {
-	max-width: 16ch;
+	text-wrap: balance;
 	margin-bottom: 1.15rem;
 	font-family: Georgia, "Noto Serif SC", serif;
 	font-size: clamp(2.5rem, 4.5vw, 3.6rem);
@@ -178,14 +193,20 @@ h1 {
 	color: #384952;
 }
 
+.hero-note a {
+	font-weight: 750;
+	text-underline-offset: 0.2em;
+}
+
 .hero-art {
 	position: absolute;
-	right: max(1rem, calc((100vw - 72rem) / 2));
-	bottom: -1.8rem;
-	width: 20rem;
+	right: -4%;
+	top: 50%;
+	transform: translateY(-50%);
+	width: min(20rem, 36%);
 	max-height: 28rem;
 	object-fit: contain;
-	opacity: 0.45;
+	opacity: 0.72;
 	pointer-events: none;
 }
 
@@ -235,7 +256,7 @@ h1 {
 }
 
 .content-band {
-	padding-block: 5rem;
+	padding-block: 3.5rem;
 	background: var(--paper);
 	border-top: 1px solid rgba(36, 50, 58, 0.1);
 }
@@ -486,6 +507,16 @@ h1 {
 	font-weight: 650;
 }
 
+@media (max-width: 960px) {
+	.site-header {
+		flex-wrap: wrap;
+	}
+
+	.plan-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
 @media (max-width: 760px) {
 	.site-header,
 	.site-footer {
@@ -494,36 +525,42 @@ h1 {
 	}
 
 	.top-nav {
-		flex-wrap: wrap;
+		gap: 0.3rem;
 	}
 
-	.hero,
-	.hero-inner {
-		min-height: 30rem;
+	.top-nav a {
+		padding-inline: 0.65rem;
+	}
+
+	.hero-copy {
+		max-width: 100%;
+	}
+
+	.eyebrow,
+	.hero-art {
+		display: none;
 	}
 
 	.hero-inner {
 		align-items: flex-start;
-		padding-block: 3rem 7.5rem;
+		padding-block: 1.5rem 2rem;
 	}
 
 	h1 {
-		font-size: 2.35rem;
+		font-size: clamp(1.95rem, 8vw, 2.35rem);
 	}
 
 	.lead {
 		font-size: 1.04rem;
+		margin-bottom: 1rem;
 	}
 
-	.hero-art {
-		right: -2rem;
-		bottom: -2.5rem;
-		width: 14rem;
-		opacity: 0.28;
+	.hero-note {
+		padding: 0.6rem 0.85rem;
 	}
 
 	.content-band {
-		padding-block: 3.8rem;
+		padding-block: 2rem;
 	}
 
 	.section-heading,
@@ -535,6 +572,7 @@ h1 {
 
 	.section-heading {
 		gap: 0.8rem;
+		margin-bottom: 1.5rem;
 	}
 
 	.section-heading h2 {
@@ -553,5 +591,16 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+
+	a, .brand-mark, .service-card, .plan-card, .faq-list details {
+		transition: none;
+	}
+
+	.brand:hover .brand-mark,
+	.top-nav a:hover,
+	.service-card:hover,
+	.plan-card:hover {
+		transform: none;
 	}
 }

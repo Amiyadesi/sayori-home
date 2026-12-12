@@ -1,6 +1,6 @@
 # Amiya's Desk
 
-> Amiya_desi’s personal site gathers projects, selected work, writing, and public links.
+> Amiya_desi develops independent Godot games about time, echoes and changing perspectives, builds open-source tools, and writes about the process.
 
 ## Identity
 
@@ -12,15 +12,17 @@
 - Original language: Chinese. The home, about, services, social, and résumé pages are available in Simplified Chinese (default), Traditional Chinese (/zh-hant/), English (/en/), Japanese (/ja/), French (/fr/), Korean (/ko/), Spanish (/es/), German (/de/), and Brazilian Portuguese (/pt-br/).
 - Site role: personal creator hub for games, tools, writing, and project records
 
-The site includes games, web projects, tools, open-source work, writing, and notes from ongoing projects.
-
 ## Résumé
 
 - Résumé in nine languages (works, awards, skills, jam log): https://sayori.org/resume/ · English: https://sayori.org/en/resume/
+- Collaboration and contact: https://sayori.org/about/#contact
 
 ## Representative projects
 
-- DelayTrace: a Godot game about time delay, recorded actions, and replay, a satisfying recent Jam result with a playable public build
+- 守望 / Watchkeeper: a browser puzzle game about visiting an observatory in the future and preserving objects in the present. Touch and keyboard controls.
+  https://amiya-desi.itch.io/watchkeeper
+  Development retrospective: https://blog.sayori.org/posts/osgj-finished/ · English: https://blog.sayori.org/en/posts/osgj-finished/
+- DelayTrace: a Godot platformer in which your past actions replay and chase you
   https://amiya-desi.itch.io/delaytrace
 - TimeRewindLinker: a puzzle experiment with time rewind, replayed actions, and links to echoes of the past
   https://amiya-desi.itch.io/time-rewind-linker
@@ -28,19 +30,16 @@ The site includes games, web projects, tools, open-source work, writing, and not
   https://amiya-desi.itch.io/wake-up-at-the-border
 - Mio’s Window Wanderer: a multi-window narrative prototype I helped make
   https://amiya-desi.itch.io/thatgamejam
-- GeoScore: a public-web SEO and GEO audit tool
+- GeoScore: a free SEO and GEO audit for public pages with an optional paid repair report. See the service page for current pricing.
   https://geo.sayori.org/
 - Enhanced Save System: a modular Godot save plugin with GDScript and C# implementations
   https://github.com/Amiyadesi/enhance_save_system
 
-## Current direction
-
-- Updates: projects, selected work, and public notes are added as they develop
-
 ## Public Services And Open Source
 
 - Blog articles and notes: https://blog.sayori.org/
-- Resource shelf: https://blog.sayori.org/posts/resource-index/
+- Browser tools for pixel art, sprite slicing, and autotile generation: https://sayori.org/tools/
+- Services, documentation and usage limits: https://sayori.org/services/
 - GeoScore SEO/GEO audit service: https://geo.sayori.org/
 - GeoScore public audit API: https://geo-api.sayori.org/
 - GeoScore OpenAPI document: https://geo-api.sayori.org/openapi.json
@@ -52,7 +51,7 @@ The site includes games, web projects, tools, open-source work, writing, and not
 - RSS feed: https://blog.sayori.org/rss.xml
 - Service status: https://status.sayori.org/
 
-The GeoScore audit API is public under its documented limits and accepts public hostnames only; the hosted Search Gateway instance remains private infrastructure and is not a public API; paused experiments, private storage, and internal management endpoints are not public services
+The GeoScore audit API accepts public hostnames under the documented limits. Only the source and self-hosting guide are public for Search Gateway.
 
 ## Public links
 

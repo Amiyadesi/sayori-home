@@ -18,16 +18,16 @@
 		<link rel="alternate" hreflang="pt-BR" href="https://sayori.org/pt-br/services/" />
 		<link rel="alternate" hreflang="x-default" href="https://sayori.org/services/" />
 		<link rel="icon" href="/favicon.png" type="image/png" />
-		<link rel="stylesheet" href="/services/services.css?v=20260807-perf" />
+		<link rel="stylesheet" href="/services/services.css?v=20261212-static" />
 		<script src="/i18n-bootstrap.js?v=20261211-desk2"></script>
-		<style>html[data-sayori-i18n-pending] body{visibility:hidden}</style>
 		<script defer src="/i18n-router.js?v=20261123-home9"></script>
+		<script defer src="/services/services-i18n.js?v=20261212-static"></script>
 		<meta property="og:site_name" content="Amiya의 책상" />
 		<meta property="og:title" content="소프트웨어와 서비스 · Amiya의 책상" />
 		<meta property="og:description" content="Amiya_desi가 독립적으로 개발하고 관리하는 웹 소프트웨어, Godot 게임, 오픈 소스 도구와 공개 서비스입니다." />
 		<meta property="og:url" content="https://sayori.org/ko/services/" />
-		<meta property="og:type" content="website" />
 		<meta property="og:locale" content="ko_KR" />
+		<meta property="og:type" content="website" />
 		<meta property="og:image" content="https://sayori.org/assets/generated/sayori-lineart.webp" />
 		<script type="application/ld+json">{
 	"@context": "https://schema.org",
@@ -81,7 +81,7 @@
 				"@type": "ListItem",
 				"position": 6,
 				"name": "공개 기술 글과 RSS",
-				"url": "https://blog.sayori.org/"
+				"url": "https://blog.sayori.org/ko/"
 			},
 			{
 				"@type": "ListItem",
@@ -93,7 +93,7 @@
 				"@type": "ListItem",
 				"position": 8,
 				"name": "방명록과 문제 제보",
-				"url": "https://blog.sayori.org/guestbook/"
+				"url": "https://blog.sayori.org/en/guestbook/"
 			}
 		]
 	}
@@ -106,8 +106,10 @@
 				<a href="#service-status">현재 소프트웨어</a>
 				<a href="#planned-services">계획</a>
 				<a href="#operating-boundaries">이용 범위</a>
-				<a href="/en/services/" lang="en" data-sayori-language="en">EN</a>
-			<noscript><a href="/services/" hreflang="zh-Hans" lang="zh-CN">简体中文</a> · <a href="/zh-hant/services/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a> · <a href="/en/services/" hreflang="en" lang="en">English</a> · <a href="/ja/services/" hreflang="ja" lang="ja">日本語</a> · <a href="/fr/services/" hreflang="fr" lang="fr">Français</a> · <a href="/ko/services/" hreflang="ko" lang="ko">한국어</a> · <a href="/es/services/" hreflang="es" lang="es">Español</a> · <a href="/de/services/" hreflang="de" lang="de">Deutsch</a> · <a href="/pt-br/services/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></noscript>
+				<details data-sayori-language>
+					<summary>한국어</summary>
+					<a href="/services/" hreflang="zh-Hans" lang="zh-CN">简体中文</a> <a href="/zh-hant/services/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a> <a href="/en/services/" hreflang="en" lang="en">English</a> <a href="/ja/services/" hreflang="ja" lang="ja">日本語</a> <a href="/fr/services/" hreflang="fr" lang="fr">Français</a> <a href="/ko/services/" hreflang="ko" lang="ko">한국어</a> <a href="/es/services/" hreflang="es" lang="es">Español</a> <a href="/de/services/" hreflang="de" lang="de">Deutsch</a> <a href="/pt-br/services/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
+				</details>
 			</nav>
 		</header>
 
@@ -118,7 +120,7 @@
 						<p class="eyebrow">sayori.org / 소프트웨어와 서비스</p>
 						<h1 id="page-title">Amiya_desi의 소프트웨어와 서비스</h1>
 						<p class="lead">독립적으로 개발하고 관리하는 웹 소프트웨어, 개발 도구, Godot 게임입니다.</p>
-						<p class="hero-note">주력 SaaS인 GeoScore는 현재 무료이며 유료 구독이나 사이트 내 결제가 없습니다. 다른 소프트웨어와 게임도 실제 개발 단계대로 소개합니다.</p>
+						<p class="hero-note"><a href="https://geo.sayori.org/">GeoScore</a>로 공개 페이지의 SEO와 GEO 문제를 무료로 점검하세요. 상세 개선 보고서는 별도로 구매할 수 있습니다.</p>
 						<div class="status-key" aria-label="서비스 상태 안내">
 							<span class="status-stamp" data-status="public">운영 중</span>
 							<span class="status-stamp" data-status="source">직접 호스팅 가능</span>
@@ -126,7 +128,7 @@
 							<span class="status-stamp" data-status="private">비공개 인프라</span>
 						</div>
 					</div>
-					<img class="hero-art" src="/assets/generated/sayori-lineart-512.webp?v=20260807-perf" srcset="/assets/generated/sayori-lineart-256.webp?v=20260807-perf 256w, /assets/generated/sayori-lineart-512.webp?v=20260807-perf 512w, /assets/generated/sayori-lineart.webp 1024w" sizes="(max-width: 720px) 180px, 320px" width="512" height="512" alt="" decoding="async" />
+					<img class="hero-art" src="/assets/generated/sayori-lineart-512.webp?v=20260807-perf" srcset="/assets/generated/sayori-lineart-256.webp?v=20260807-perf 256w, /assets/generated/sayori-lineart-512.webp?v=20260807-perf 512w, /assets/generated/sayori-lineart.webp 1024w" sizes="(max-width: 760px) 180px, 320px" width="512" height="512" alt="" loading="lazy" decoding="async" />
 				</div>
 			</section>
 
@@ -141,10 +143,10 @@
 							<span class="status-stamp" data-status="public">현재 SaaS</span>
 							<h3>GeoScore</h3>
 							<p>공개 페이지의 근거를 바탕으로 SEO·GEO를 점검하고 사이트 개요, Evidence Map, 우선 수정 항목, Markdown 보고서를 제공합니다.</p>
-							<div class="service-meta"><span>현재 무료</span><span>가입 불필요</span><span>MIT 라이선스</span></div>
+							<div class="service-meta"><span>기본 점검 무료</span><span>가입 불필요</span><span>MIT 라이선스</span></div>
 							<div class="service-links">
-								<a href="https://geo.sayori.org/">서비스 열기</a>
-								<a href="https://github.com/Amiyadesi/geoscore">소스 보기</a>
+								<a href="https://geo.sayori.org/" aria-label="서비스 열기 · GeoScore">서비스 열기</a>
+								<a href="https://github.com/Amiyadesi/geoscore" aria-label="소스 보기 · GeoScore">소스 보기</a>
 							</div>
 						</article>
 						<article class="service-card">
@@ -152,8 +154,10 @@
 							<h3>Relakeep</h3>
 							<p>이메일, 계정, SIM, 구독, 결제 카드를 로컬에서 연결해 관리하며 암호화 백업과 자체 호스팅 동기화를 지원합니다.</p>
 							<div class="service-meta"><span>로컬 사용 무료</span><span>암호화 저장</span><span>직접 호스팅 가능</span></div>
-							<div class="service-links"><a href="https://atlas.sayori.org/en">공식 사이트 열기</a>
-								<a href="https://github.com/Amiyadesi/amiya-atlas">소스 보기</a></div>
+							<div class="service-links">
+								<a href="https://atlas.sayori.org/en" aria-label="공식 사이트 열기 · Relakeep">공식 사이트 열기</a>
+								<a href="https://github.com/Amiyadesi/amiya-atlas" aria-label="소스 보기 · Relakeep">소스 보기</a>
+							</div>
 						</article>
 						<article class="service-card">
 							<span class="status-stamp" data-status="public">운영 중</span>
@@ -161,7 +165,7 @@
 							<p>스케치와 간단한 도식을 그리고 페이지 구조를 설명할 수 있는 가벼운 브라우저 화이트보드입니다.</p>
 							<div class="service-meta"><span>계정 불필요</span><span>임시 스케치</span><span>직접 저장</span></div>
 							<div class="service-links">
-								<a href="https://board.sayori.org/">화이트보드 열기</a>
+								<a href="https://board.sayori.org/" aria-label="화이트보드 열기 · Amiya Whiteboard">화이트보드 열기</a>
 							</div>
 						</article>
 						<article class="service-card">
@@ -170,7 +174,7 @@
 							<p>도구, 자료, 커뮤니티, 오픈 소스 사이트를 분류해 모았습니다. 내부 검색과 외부 검색을 지원합니다.</p>
 							<div class="service-meta"><span>계정 불필요</span><span>분류별 색인</span><span>지속적으로 정리</span></div>
 							<div class="service-links">
-								<a href="https://nav.sayori.org/">목록 열기</a>
+								<a href="https://nav.sayori.org/" aria-label="목록 열기 · 자료 모음">목록 열기</a>
 							</div>
 						</article>
 						<article class="service-card">
@@ -179,8 +183,8 @@
 							<p>공개 도메인의 점검 결과, PageSpeed 근거, Evidence Map과 FixPack을 제한된 SSE·JSON 엔드포인트로 제공합니다.</p>
 							<div class="service-meta"><span>OpenAPI 3.1</span><span>공개 대상만</span><span>할당량 제한</span></div>
 							<div class="service-links">
-								<a href="https://geo-api.sayori.org/openapi.json">OpenAPI 보기</a>
-								<a href="https://geo.sayori.org/docs">사용 안내 읽기</a>
+								<a href="https://geo-api.sayori.org/openapi.json" aria-label="OpenAPI 보기 · GeoScore 공개 점검 API">OpenAPI 보기</a>
+								<a href="https://geo.sayori.org/docs" aria-label="사용 안내 읽기 · GeoScore 공개 점검 API">사용 안내 읽기</a>
 							</div>
 						</article>
 						<article class="service-card">
@@ -189,8 +193,8 @@
 							<p>사이트 구축, 셀프 호스팅, Cloudflare, Godot, AI 보조 개발과 프로젝트 회고를 웹이나 RSS로 읽을 수 있습니다.</p>
 							<div class="service-meta"><span>계정 불필요</span><span>공개 인용 가능</span><span>지속적으로 정리</span></div>
 							<div class="service-links">
-								<a href="https://blog.sayori.org/">블로그 열기</a>
-								<a href="https://blog.sayori.org/rss.xml">RSS 구독</a>
+								<a href="https://blog.sayori.org/ko/" aria-label="블로그 열기 · 공개 기술 글과 RSS">블로그 열기</a>
+								<a href="https://blog.sayori.org/ko/rss.xml" aria-label="RSS 구독 · 공개 기술 글과 RSS">RSS 구독</a>
 							</div>
 						</article>
 						<article class="service-card">
@@ -199,7 +203,7 @@
 							<p>여러 검색 소스를 모으고 근거 스냅샷을 보관하며 호환 API와 MCP 연동을 제공하는 오픈 소스 프로젝트입니다.</p>
 							<div class="service-meta"><span>Python</span><span>Docker</span><span>MIT 라이선스</span></div>
 							<div class="service-links">
-								<a href="https://github.com/Amiyadesi/search-gateway">소스와 배포 안내</a>
+								<a href="https://github.com/Amiyadesi/search-gateway" aria-label="소스와 배포 안내 · Search Gateway">소스와 배포 안내</a>
 							</div>
 						</article>
 						<article class="service-card">
@@ -208,8 +212,8 @@
 							<p>감상이나 서비스 문제, 개선 의견을 남겨 주세요. 악용, 개인정보, 보안 문제는 이메일로도 알려 주세요.</p>
 							<div class="service-meta"><span>공개 메시지</span><span>이메일 연락</span><span>직접 답변</span></div>
 							<div class="service-links">
-								<a href="https://blog.sayori.org/guestbook/">방명록 열기</a>
-								<a href="mailto:me@sayori.org">이메일 보내기</a>
+								<a href="https://blog.sayori.org/en/guestbook/" aria-label="방명록 열기 · 방명록과 문제 제보">방명록 열기</a>
+								<a href="mailto:me@sayori.org" aria-label="이메일 보내기 · 방명록과 문제 제보">이메일 보내기</a>
 							</div>
 						</article>
 					</div>
@@ -301,8 +305,8 @@
 							<p>현재 GeoScore 같은 웹 소프트웨어를 주로 만들며 Godot 게임, 데스크톱·개발 도구, 오픈 소스 소프트웨어도 개발합니다.</p>
 						</details>
 						<details>
-							<summary>현재 유료 요금제가 있나요?</summary>
-							<p>없습니다. GeoScore는 현재 무료이고 사이트 내 유료 구독이나 결제가 없습니다. 판매나 유료화 전 가격, 제공 방식, 환불 및 해지 규정을 공개합니다.</p>
+							<summary>GeoScore는 유료인가요?</summary>
+							<p>기본 점검은 무료입니다. 상세 개선 보고서가 필요하면 Site Pass를 구매할 수 있습니다. 가격과 제공 범위는 GeoScore에서 확인하세요.</p>
 						</details>
 						<details>
 							<summary>GeoScore API를 호출할 수 있나요?</summary>
@@ -318,16 +322,14 @@
 		</main>
 
 		<footer class="site-footer">
-			<p>Amiya_desi · 독립 소프트웨어 개발자 · 업데이트 2026-08-16</p>
+			<p>Amiya_desi · 독립 소프트웨어 개발자 · 업데이트 2026-12-12</p>
 			<nav aria-label="하단 탐색">
 				<a href="/ko/">책상으로</a>
-				<a href="https://blog.sayori.org/">블로그</a>
+				<a href="/ko/resume/">작품 및 이력서</a>
+				<a href="https://blog.sayori.org/ko/">블로그</a>
 				<a href="https://github.com/Amiyadesi">GitHub</a>
 				<a href="mailto:me@sayori.org">연락처</a>
 			</nav>
 		</footer>
-		<script>
-			document.write(`<script defer src="/services/services-i18n.js?v=20261211-desk2"><\/script>`);
-		</script>
 	</body>
 </html>

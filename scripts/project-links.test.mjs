@@ -1,4 +1,6 @@
 import { RESUME_LOCALES as locales } from "./resume-content.mjs";
+import { renderServicesPage } from "./render-services-page.mjs";
+import OpenCC from "opencc-js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicFiles = [
 	...locales.flatMap(({ base }) => ["index.html", "services/index.html"].map(file => path.join("public", base, file))),
-	"public/services/services-i18n.js",
+	"scripts/services-content.mjs",
 	"public/llms.txt",
 ];
 
@@ -55,6 +57,11 @@ test("localized home data exposes the maintained tools and links", () => {
 		const serviceEntry = config.surface.entries.find((entry) => entry.action === "services");
 		assert.ok(serviceEntry, `home-${lang}.json: services panel entry`);
 		const serviceLinks = config.services.items.map((item) => item.href);
+		// Older content checkouts leave the checked-in landing page intact.
+		if (config.surface.feature) {
+			assert.ok(serviceLinks.includes("/tools/"), `home-${lang}.json: game art tools`);
+			assert.ok(serviceLinks.includes("https://github.com/Amiyadesi/search-gateway"), `home-${lang}.json: Search Gateway`);
+		}
 		for (const link of expectedLinks) {
 			assert.ok(serviceLinks.includes(link), `home-${lang}.json: ${link}`);
 		}
@@ -81,11 +88,40 @@ test("the canonical public services page documents status and operating boundari
 	assert.match(content, /id="planned-services"/);
 });
 
-test("public business identity is consistent and does not claim active checkout", () => {
+test("the services directory and its structured data agree without client rendering", () => {
+	const convert = OpenCC.Converter({ from: "cn", to: "t" });
+	for (const locale of locales) {
+		const base = locale.base ? "/" + locale.base + "/" : "/";
+		const html = read(`public${base}services/index.html`);
+		assert.equal(html, renderServicesPage(locale, convert), locale.id);
+		const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+		assert.equal(schema["@id"], `https://sayori.org${base}services/#webpage`);
+		assert.equal(schema.inLanguage, locale.htmlLang);
+		const items = schema.mainEntity.itemListElement;
+		const cards = [...html.matchAll(/<article class="service-card">([\s\S]*?)<\/article>/g)];
+		assert.ok(items.length >= 8, locale.id);
+		assert.equal(items.length, cards.length);
+		for (const [index, item] of items.entries()) {
+			assert.equal(item.position, index + 1);
+			assert.ok(cards[index][1].includes(`href="${item.url}"`), item.url);
+		}
+		assert.ok(html.includes(`class="brand" href="${base}"`));
+		assert.ok(html.includes(`href="${base}resume/"`));
+		assert.ok(html.includes(`href="https://blog.sayori.org${base}rss.xml"`));
+		assert.doesNotMatch(html, /document\.write/);
+		assert.match(html, /Site Pass/);
+		assert.match(html, /https:\/\/geo-api\.sayori\.org\/openapi\.json/);
+		assert.doesNotMatch(html, /https:\/\/search\.sayori\.org/);
+	}
+	assert.match(read("public/en/services/index.html"), /<h1[^>]*>Software and services by Amiya_desi<\/h1>/);
+	assert.match(read("public/zh-hant/services/index.html"), /<h1[^>]*>Amiya_desi 的軟體與服務<\/h1>/);
+});
+
+test("public business identity distinguishes the free audit from optional paid reports", () => {
 	const businessFiles = [
 		"public/index.html",
 		"public/services/index.html",
-		"public/services/services-i18n.js",
+		"scripts/services-content.mjs",
 		"public/llms.txt",
 		"public/assets/data/home-zh.json",
 		"public/assets/data/home-en.json",
@@ -98,20 +134,27 @@ test("public business identity is consistent and does not claim active checkout"
 	assert.match(content, /GeoScore/);
 	assert.match(content, /me@sayori\.org/);
 	assert.match(content, /独立软件开发者|independent software developer/i);
-	assert.match(content, /没有付费|暂未提供付费|no paid|does not currently offer a paid/i);
+	assert.match(content, /基础检查免费/);
+	assert.match(content, /optional Site Pass/);
+	for (const { base } of locales) {
+		for (const page of ["index.html", "services/index.html"]) {
+			const file = path.join("public", base, page);
+			assert.doesNotMatch(read(file), /没有付费订阅|没有站内结账|no paid subscription|no.{0,10}checkout|buy\.stripe\.com|HK\$\d/i, file);
+		}
+	}
 	assert.doesNotMatch(content, /非商业|non-commercial|不提供商业服务|commercial service site/i);
 });
 
 test("the public GeoScore API is discoverable without exposing Search Gateway", () => {
 	for (const relativePath of [
 		"public/services/index.html",
-		"public/services/services-i18n.js",
+		"scripts/services-content.mjs",
 		"public/llms.txt",
 	]) {
 		const content = read(relativePath);
 		assert.ok(content.includes("https://geo-api.sayori.org"), `${relativePath}: GeoScore API`);
 	}
-	for (const relativePath of ["public/services/index.html", "public/services/services-i18n.js", "public/llms.txt"]) {
+	for (const relativePath of ["public/services/index.html", "scripts/services-content.mjs", "public/llms.txt"]) {
 		const content = read(relativePath);
 		assert.ok(content.includes("https://geo-api.sayori.org/openapi.json"), `${relativePath}: OpenAPI`);
 		assert.ok(!content.includes("https://search.sayori.org"), `${relativePath}: hosted Search Gateway`);

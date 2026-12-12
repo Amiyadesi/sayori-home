@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 	<url>
 		<loc>https://sayori.org/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -16,7 +16,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/zh-hant/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -30,7 +30,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/en/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -44,7 +44,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/ja/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -58,7 +58,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/fr/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -72,7 +72,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/ko/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -86,7 +86,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/es/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -100,7 +100,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/de/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -114,7 +114,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/pt-br/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/" />
@@ -128,7 +128,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -142,7 +142,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/zh-hant/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -156,7 +156,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/en/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -170,7 +170,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/ja/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -184,7 +184,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/fr/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -198,7 +198,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/ko/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -212,7 +212,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/es/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -226,7 +226,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/de/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -240,7 +240,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/pt-br/about/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/about/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/about/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/about/" />
@@ -254,7 +254,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />
@@ -268,7 +268,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/zh-hant/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />
@@ -282,7 +282,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/en/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />
@@ -296,7 +296,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/ja/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />
@@ -310,7 +310,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/fr/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />
@@ -324,7 +324,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/ko/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />
@@ -338,7 +338,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/es/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />
@@ -352,7 +352,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/de/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />
@@ -366,7 +366,7 @@
 	</url>
 	<url>
 		<loc>https://sayori.org/pt-br/services/</loc>
-		<lastmod>2026-11-23</lastmod>
+		<lastmod>2026-12-12</lastmod>
 		<xhtml:link rel="alternate" hreflang="zh-Hans" href="https://sayori.org/services/" />
 		<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://sayori.org/zh-hant/services/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://sayori.org/en/services/" />

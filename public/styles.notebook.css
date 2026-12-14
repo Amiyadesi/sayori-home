@@ -2327,3 +2327,26 @@ body.is-manual-glitch .terminal-window {
 .services-note::-webkit-scrollbar-thumb:hover {
 	background: rgba(217,112,112,0.42);
 }
+
+/* ========== 2026-12 polish: sticky-note wrap + mobile footer ========== */
+.sticky-note { width: 10rem; }
+.sticky-text,
+.side-note-content { text-wrap: pretty; }
+
+@media (max-width: 640px) {
+	/* Keep the safe-place note above the guestbook note instead of under it. */
+	.sticky-note {
+		width: 8.4rem;
+		top: 0.6rem;
+		bottom: auto;
+	}
+	/* Clear the piano doodle on the left and the corner fold on the right. */
+	.page-footer {
+		position: relative;
+		z-index: 46;
+		flex-wrap: wrap;
+		gap: 0.2rem 0.6rem;
+		padding-left: 4.2rem;
+		padding-right: 2.8rem;
+	}
+}

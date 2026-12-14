@@ -2035,7 +2035,7 @@ async function initWeather() {
 	if (!weatherDisplay || urlParams.get('paper') === '0617') return;
 	try {
 		const lang = PATH_LANG.split('-')[0];
-		const res = await fetch(`https://wttr.in/?format=%c%t&lang=${lang}&A`, {
+		const res = await fetch(`https://wttr.in/?format=%c%t&lang=${lang}&A&m`, {
 			headers: { 'Accept': 'text/plain' },
 			signal: AbortSignal.timeout(4000),
 		});

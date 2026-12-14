@@ -38,9 +38,9 @@ test("non-critical home requests are scheduled after the initial script path", (
 	assert.match(source, /loadCmdData\(\)\.finally\(\(\) => initTerminal\(\)\)/);
 });
 
-test("the weather line asks wttr.in for plain text, which browsers no longer get by default", () => {
+test("the weather line asks wttr.in for plain text in Celsius, which browsers no longer get by default", () => {
 	for (const file of ["public/script.notebook.js", "public/script.notebook.min.js"]) {
-		assert.match(read(file), /wttr\.in\/\?format=%c%t&lang=\$\{\w+\}&A`/);
+		assert.match(read(file), /wttr\.in\/\?format=%c%t&lang=\$\{\w+\}&A&m`/);
 	}
 });
 

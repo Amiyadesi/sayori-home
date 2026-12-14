@@ -2333,6 +2333,18 @@ body.is-manual-glitch .terminal-window {
 /* Short notes break into even lines ("今天也要 / 加油哦。") instead of a long line and a stub. */
 .sticky-text { text-wrap: balance; }
 .side-note-content { text-wrap: pretty; }
+/* A long guestbook note fades out at the bottom instead of cutting a line in
+   half, which tells people it scrolls. The fade only exists while the note
+   overflows and goes away once it is scrolled to the end. */
+@property --note-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.side-note-content { mask-image: linear-gradient(to bottom, #000 calc(100% - var(--note-fade)), transparent); }
+@supports (animation-timeline: scroll()) {
+	.side-note-content { animation: noteFade linear both; animation-timeline: scroll(self); }
+}
+@keyframes noteFade {
+	from, 90% { --note-fade: 1.6rem; }
+	to { --note-fade: 0px; }
+}
 /* The footer language picker is as wide as the language shown, not as wide as "Português (Brasil)". */
 .page-ver .sayori-language-select { field-sizing: content; }
 

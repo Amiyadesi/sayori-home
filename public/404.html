@@ -1,2 +1,239 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>页面不存在 · Amiya 的书桌</title></head><body><main><h1>页面不存在</h1><p>链接可能已失效，请从导航继续浏览。</p><nav><a href="/">首页</a> · <a href="/about/">关于</a> · <a href="https://blog.sayori.org/">博客</a></nav></main></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a8d4e6">
+<title>这一页被撕掉了 · Amiya 的书桌</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png">
+<style>
+:root {
+	--desk: #a8d4e6;
+	--desk-dark: #82b8cf;
+	--paper: #fdfcf7;
+	--line: #dcd9cc;
+	--red-line: #d97070;
+	--ink: #2a2a2a;
+	--pencil: #7d7d7d;
+	--pencil-light: #a3a3a3;
+	--pink: #ffb7c5;
+	--pink-deep: #ff8aa3;
+	--line-h: 34px;
+	--font: 'Comic Neue', 'LXGW WenKai GB Screen', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	/* One irregular tear, shared by the page's top edge and the scrap's bottom edge so the two pieces match. */
+	--tear: 0% 9px, 4% 3px, 8% 11px, 12% 5px, 17% 13px, 21% 4px, 26% 10px, 30% 2px, 35% 12px, 39% 6px, 44% 14px, 48% 4px, 53% 9px, 57% 1px, 62% 11px, 66% 5px, 71% 13px, 75% 3px, 80% 10px, 84% 6px, 89% 12px, 93% 2px, 97% 9px, 100% 5px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+	margin: 0;
+	min-height: 100vh;
+	min-height: 100svh;
+	display: grid;
+	place-items: center;
+	padding: 3.2rem 1rem 2.4rem;
+	font-family: var(--font);
+	color: var(--ink);
+	background-color: var(--desk);
+	background-image:
+		radial-gradient(circle at 24% 16%, rgba(255,255,255,0.42), transparent 52%),
+		radial-gradient(circle at 82% 88%, rgba(130,184,207,0.55), transparent 48%),
+		linear-gradient(rgba(255,255,255,0.16) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255,255,255,0.16) 1px, transparent 1px);
+	background-size: auto, auto, 26px 26px, 26px 26px;
+}
+.desk { position: relative; width: min(620px, 100%); }
+
+/* The page itself, torn along the top. The shadow lives on the wrapper because clip-path would cut it off. */
+.sheet { filter: drop-shadow(4px 9px 16px rgba(40,50,60,0.2)) drop-shadow(0 2px 3px rgba(0,0,0,0.08)); transform: rotate(-1.2deg); }
+.page {
+	position: relative;
+	/* Every row of text is one ruled line tall, so the writing sits on the lines. */
+	padding: calc(var(--line-h) * 2) 2rem var(--line-h) 4.4rem;
+	background-color: var(--paper);
+	background-image: repeating-linear-gradient(var(--paper) 0 calc(var(--line-h) - 1px), var(--line) calc(var(--line-h) - 1px) var(--line-h));
+	clip-path: polygon(var(--tear), 100% 100%, 0% 100%);
+}
+.page::before {
+	content: "";
+	position: absolute;
+	top: 0; bottom: 0; left: 3.2rem;
+	width: 1.5px;
+	background: var(--red-line);
+	opacity: 0.65;
+}
+.holes { position: absolute; left: 1.05rem; top: 5.2rem; display: grid; gap: 5.6rem; }
+.holes span {
+	width: 15px; height: 15px; border-radius: 50%;
+	background: var(--desk);
+	box-shadow: inset 1px 2px 2px rgba(40,50,60,0.28);
+}
+
+.kicker, h1, .lead, .sought, .entries, .margin-note { position: relative; top: 5px; }
+:lang(ja) .page { word-break: auto-phrase; }
+.kicker { margin: 0; color: var(--red-line); font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em; line-height: var(--line-h); }
+h1 {
+	margin: 0;
+	font-size: clamp(1.4rem, 4.8vw, 1.75rem);
+	line-height: var(--line-h);
+	font-weight: 700;
+	text-wrap: balance;
+}
+h1 span { background: linear-gradient(transparent 60%, rgba(255,183,197,0.55) 60%, rgba(255,183,197,0.55) 92%, transparent 92%); padding: 0 0.1em; }
+.lead { margin: 0; color: var(--pencil); font-size: 1.02rem; line-height: var(--line-h); }
+.sought { margin: 0 0 var(--line-h); color: var(--pencil); font-size: 0.92rem; line-height: var(--line-h); overflow-wrap: anywhere; }
+.sought code {
+	font-family: inherit;
+	color: var(--ink);
+	text-decoration: line-through wavy rgba(217,112,112,0.75);
+	text-decoration-thickness: 1.5px;
+}
+
+.entries { display: grid; margin: 0; }
+.entry {
+	display: grid;
+	grid-template-columns: 2.2rem 1fr auto;
+	align-items: baseline;
+	gap: 0.6rem;
+	min-height: var(--line-h);
+	padding: 0 0.4rem 0 0;
+	line-height: var(--line-h);
+	color: inherit;
+	text-decoration: none;
+	border-radius: 4px;
+	transition: background 160ms ease, transform 160ms ease;
+}
+.entry:hover { background: rgba(255,183,197,0.16); transform: translateX(3px); }
+.entry:focus-visible { outline: 2px solid var(--red-line); outline-offset: 2px; }
+.num { color: var(--red-line); font-weight: 700; font-size: 0.95rem; }
+.title { font-size: 1.02rem; }
+.desc { color: var(--pencil); font-size: 0.92rem; }
+.arrow { color: var(--pencil-light); transition: color 160ms ease, transform 160ms ease; }
+.entry:hover .arrow { color: var(--red-line); transform: translateX(3px); }
+
+.margin-note { margin: 0; color: var(--pencil); font-size: 0.9rem; line-height: var(--line-h); text-wrap: pretty; }
+.margin-note::before { content: "↳ "; color: var(--pink-deep); }
+.margin-note a { color: #9b4b6c; text-underline-offset: 0.16em; }
+
+/* The piece that was torn off, lying on the desk above the page. */
+.scrap {
+	position: absolute;
+	top: -2.5rem;
+	right: 1.2rem;
+	width: 8.2rem;
+	filter: drop-shadow(2px 5px 7px rgba(40,50,60,0.18));
+	transform: rotate(9deg);
+	pointer-events: none;
+}
+.scrap div {
+	position: relative;
+	height: 3.1rem;
+	padding: 0.55rem 0.8rem 0 2rem;
+	background-color: var(--paper);
+	background-image: repeating-linear-gradient(var(--paper) 0 calc(var(--line-h) - 1px), var(--line) calc(var(--line-h) - 1px) var(--line-h));
+	background-position: 0 1.1rem;
+	clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 97% calc(100% - 9px), 93% calc(100% - 2px), 89% calc(100% - 12px), 84% calc(100% - 6px), 80% calc(100% - 10px), 75% calc(100% - 3px), 71% calc(100% - 13px), 66% calc(100% - 5px), 62% calc(100% - 11px), 57% calc(100% - 1px), 53% calc(100% - 9px), 48% calc(100% - 4px), 44% calc(100% - 14px), 39% calc(100% - 6px), 35% calc(100% - 12px), 30% calc(100% - 2px), 26% calc(100% - 10px), 21% calc(100% - 4px), 17% calc(100% - 13px), 12% calc(100% - 5px), 8% calc(100% - 11px), 4% calc(100% - 3px), 0% calc(100% - 9px));
+	color: var(--pencil);
+	font-size: 0.82rem;
+	letter-spacing: 0.06em;
+}
+.scrap div::before { content: ""; position: absolute; left: 1.4rem; top: 0; bottom: 0; width: 1.5px; background: var(--red-line); opacity: 0.5; }
+
+.sayori {
+	position: absolute;
+	right: -3.4rem;
+	bottom: -2rem;
+	z-index: 2;
+	width: 160px;
+	height: auto;
+	transform: rotate(-4deg);
+	filter: drop-shadow(0 2px 5px rgba(0,0,0,0.12));
+	pointer-events: none;
+	animation: peek 5s ease-in-out infinite;
+}
+@keyframes peek {
+	0%, 100% { transform: rotate(-4deg) translateY(0); }
+	50% { transform: rotate(-3deg) translateY(-4px); }
+}
+.sign { margin: 1.6rem 0 0; text-align: center; color: rgba(42,42,42,0.45); font-size: 0.78rem; letter-spacing: 0.04em; }
+
+@media (max-width: 520px) {
+	body { padding-top: 3.6rem; }
+	.page { padding: calc(var(--line-h) * 2) 1.1rem var(--line-h) 3.2rem; }
+	.page::before { left: 2.4rem; }
+	.holes { left: 0.65rem; gap: 4.6rem; }
+	.holes span { width: 12px; height: 12px; }
+	.entry { grid-template-columns: 1.7rem 1fr auto; gap: 0.4rem; }
+	.desc { display: block; font-size: 0.85rem; }
+	.scrap { right: 0.4rem; width: 6.6rem; }
+	.sayori { width: 92px; right: -0.5rem; bottom: -1.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.sayori { animation: none; }
+	.entry, .arrow { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="desk">
+	<div class="scrap" aria-hidden="true"><div>p. 404</div></div>
+	<div class="sheet">
+		<div class="page">
+			<div class="holes" aria-hidden="true"><span></span><span></span><span></span></div>
+			<p class="kicker" data-t="kicker">404 · 缺页</p>
+			<h1><span data-t="title">这一页被撕掉了。</span></h1>
+			<p class="lead" data-t="lead">也可能是我还没写到这里。</p>
+			<p class="sought"><span data-t="sought">你要找的是</span> <code id="sought-path">/</code></p>
+			<nav class="entries" aria-label="继续翻" data-t-aria="nav">
+				<a class="entry" href="/" data-href="home"><span class="num">01</span><span><span class="title" data-t="homeTitle">回到第一页</span> <span class="desc" data-t="homeDesc">— 从头翻起</span></span><span class="arrow" aria-hidden="true">→</span></a>
+				<a class="entry" href="https://blog.sayori.org/" data-href="blog"><span class="num">02</span><span><span class="title" data-t="blogTitle">博客</span> <span class="desc" data-t="blogDesc">— 文章、笔记、碎碎念</span></span><span class="arrow" aria-hidden="true">→</span></a>
+				<a class="entry" href="/about/" data-href="about"><span class="num">03</span><span><span class="title" data-t="aboutTitle">关于我</span> <span class="desc" data-t="aboutDesc">— 个人介绍、作品与公开记录</span></span><span class="arrow" aria-hidden="true">→</span></a>
+				<a class="entry" href="https://nav.sayori.org/" data-href="nav"><span class="num">04</span><span><span class="title" data-t="navTitle">资源链接</span> <span class="desc" data-t="navDesc">— 工具、资料与社区导航</span></span><span class="arrow" aria-hidden="true">→</span></a>
+			</nav>
+			<p class="margin-note"><span data-t="note1">如果是我把链接写错了，去</span><a href="https://blog.sayori.org/guestbook/" data-href="guestbook" data-t="guestbook">留言板</a><span data-t="note2">告诉我一声。</span></p>
+		</div>
+	</div>
+	<img class="sayori" src="/assets/generated/sayori-lineart-256.webp?v=20260807-perf" srcset="/assets/generated/sayori-lineart-256.webp?v=20260807-perf 256w, /assets/generated/sayori-lineart-512.webp?v=20260807-perf 512w" sizes="(max-width: 520px) 92px, 160px" alt="" width="256" height="256" decoding="async">
+	<p class="sign">Amiya_desi · sayori.org</p>
+</main>
+<script>
+(() => {
+	const copy = {
+		'zh-CN': { base: '/', blog: '', gb: '', title: '这一页被撕掉了 · Amiya 的书桌', kicker: '404 · 缺页', title1: '这一页被撕掉了。', lead: '也可能是我还没写到这里。', sought: '你要找的是', nav: '继续翻', homeTitle: '回到第一页', homeDesc: '— 从头翻起', blogTitle: '博客', blogDesc: '— 文章、笔记、碎碎念', aboutTitle: '关于我', aboutDesc: '— 个人介绍、作品与公开记录', navTitle: '资源链接', navDesc: '— 工具、资料与社区导航', note1: '如果是我把链接写错了，去', guestbook: '留言板', note2: '告诉我一声。' },
+		'zh-Hant': { base: '/zh-hant/', blog: 'zh-hant/', gb: 'zh-hant/', title: '這一頁被撕掉了 · Amiya 的書桌', kicker: '404 · 缺頁', title1: '這一頁被撕掉了。', lead: '也可能是我還沒寫到這裡。', sought: '你要找的是', nav: '繼續翻', homeTitle: '回到第一頁', homeDesc: '— 從頭翻起', blogTitle: '博客', blogDesc: '— 文章、開發記錄與復盤', aboutTitle: '關於我', aboutDesc: '— 個人介紹、作品與公開記錄', navTitle: '資源鏈接', navDesc: '— 工具、資料與社區導航', note1: '如果是我把連結寫錯了，去', guestbook: '留言板', note2: '告訴我一聲。' },
+		en: { base: '/en/', blog: 'en/', gb: 'en/', title: 'This page was torn out · Amiya_desi', kicker: '404 · missing page', title1: 'This page has been torn out.', lead: "Or maybe I just haven't written it yet.", sought: 'You were looking for', nav: 'Keep reading', homeTitle: 'Back to the first page', homeDesc: '— start from the top', blogTitle: 'Blog', blogDesc: '— articles, build notes, and retrospectives', aboutTitle: 'About me', aboutDesc: '— profile, work, and public notes', navTitle: 'Resource Links', navDesc: '— categorized tools, references, and communities', note1: 'If I wrote the link wrong, tell me on the ', guestbook: 'guestbook', note2: '.' },
+		ja: { base: '/ja/', blog: 'ja/', gb: 'en/', title: 'このページは破り取られました · Amiya_desi', kicker: '404 · 欠けたページ', title1: 'このページは破り取られました。', lead: 'それとも、まだ書いていないだけかも。', sought: '探していたページ', nav: '続きを読む', homeTitle: '最初のページへ', homeDesc: '— はじめから読む', blogTitle: 'ブログ', blogDesc: '— 記事、制作ノート、振り返り', aboutTitle: '自己紹介', aboutDesc: '— プロフィール、作品、公開ノート', navTitle: 'リンク集', navDesc: '— 分野別のツール、資料、コミュニティ', note1: 'リンクの書き間違いなら、', guestbook: 'ゲストブック', note2: 'で教えてください。' },
+		ko: { base: '/ko/', blog: 'ko/', gb: 'en/', title: '이 페이지는 찢겨 나갔어요 · Amiya_desi', kicker: '404 · 빠진 페이지', title1: '이 페이지는 찢겨 나갔어요.', lead: '아니면 아직 쓰지 않았을지도 몰라요.', sought: '찾던 주소', nav: '계속 읽기', homeTitle: '첫 페이지로', homeDesc: '— 처음부터 넘겨 보기', blogTitle: '블로그', blogDesc: '— 글, 제작 노트, 회고', aboutTitle: '소개', aboutDesc: '— 프로필, 작품, 공개 노트', navTitle: '자료 모음', navDesc: '— 주제별 도구, 자료, 커뮤니티', note1: '제가 링크를 잘못 적었다면 ', guestbook: '방명록', note2: '에 알려 주세요.' },
+		fr: { base: '/fr/', blog: 'fr/', gb: 'en/', title: 'Cette page a été arrachée · Amiya_desi', kicker: '404 · page manquante', title1: 'Cette page a été arrachée.', lead: "Ou alors je ne l'ai pas encore écrite.", sought: 'Vous cherchiez', nav: 'Continuer la lecture', homeTitle: 'Retour à la première page', homeDesc: '— reprendre depuis le début', blogTitle: 'Blog', blogDesc: '— articles, carnets de création et bilans', aboutTitle: 'À propos', aboutDesc: '— parcours, réalisations et notes publiques', navTitle: 'Ressources', navDesc: '— outils, références et communautés par thème', note1: "Si j'ai mal écrit le lien, dites-le-moi dans le ", guestbook: "livre d'or", note2: '.' },
+		es: { base: '/es/', blog: 'es/', gb: 'en/', title: 'Arrancaron esta página · Amiya_desi', kicker: '404 · página perdida', title1: 'Alguien arrancó esta página.', lead: 'O quizá todavía no la he escrito.', sought: 'Buscabas', nav: 'Seguir leyendo', homeTitle: 'Volver a la primera página', homeDesc: '— empezar desde el principio', blogTitle: 'Blog', blogDesc: '— artículos, notas de desarrollo y retrospectivas', aboutTitle: 'Sobre mí', aboutDesc: '— perfil, obras y apuntes públicos', navTitle: 'Recursos', navDesc: '— herramientas, referencias y comunidades por tema', note1: 'Si escribí mal el enlace, avísame en el ', guestbook: 'libro de visitas', note2: '.' },
+		de: { base: '/de/', blog: 'de/', gb: 'en/', title: 'Diese Seite wurde herausgerissen · Amiya_desi', kicker: '404 · fehlende Seite', title1: 'Diese Seite wurde herausgerissen.', lead: 'Oder ich habe sie einfach noch nicht geschrieben.', sought: 'Gesucht war', nav: 'Weiterblättern', homeTitle: 'Zurück zur ersten Seite', homeDesc: '— von vorn blättern', blogTitle: 'Blog', blogDesc: '— Artikel, Werknotizen und Rückblicke', aboutTitle: 'Über mich', aboutDesc: '— Profil, Arbeiten und öffentliche Notizen', navTitle: 'Linksammlung', navDesc: '— Werkzeuge, Quellen und Communitys nach Thema', note1: 'Falls ich den Link falsch geschrieben habe, sag es mir im ', guestbook: 'Gästebuch', note2: '.' },
+		'pt-BR': { base: '/pt-br/', blog: 'pt-br/', gb: 'en/', title: 'Esta página foi arrancada · Amiya_desi', kicker: '404 · página faltando', title1: 'Esta página foi arrancada.', lead: 'Ou talvez eu ainda não a tenha escrito.', sought: 'Você procurava', nav: 'Continuar lendo', homeTitle: 'Voltar à primeira página', homeDesc: '— começar do início', blogTitle: 'Blog', blogDesc: '— artigos, notas de desenvolvimento e retrospectivas', aboutTitle: 'Sobre mim', aboutDesc: '— perfil, trabalhos e notas públicas', navTitle: 'Recursos', navDesc: '— ferramentas, referências e comunidades por tema', note1: 'Se eu escrevi o link errado, me avise no ', guestbook: 'livro de visitas', note2: '.' }
+	};
+	const prefixes = { 'zh-hant': 'zh-Hant', en: 'en', ja: 'ja', ko: 'ko', fr: 'fr', es: 'es', de: 'de', 'pt-br': 'pt-BR' };
+	let lang = prefixes[(location.pathname.split('/')[1] || '').toLowerCase()];
+	if (!lang) {
+		try { const saved = localStorage.getItem('sayori:ui-language'); if (saved && copy[saved]) lang = saved; } catch { /* The default copy still reads fine. */ }
+	}
+	lang = lang || 'zh-CN';
+
+	let path = location.pathname + location.search;
+	try { path = decodeURI(path); } catch { /* Keep the raw path. */ }
+	document.getElementById('sought-path').textContent = path.length > 64 ? path.slice(0, 61) + '…' : path;
+	if (lang === 'zh-CN') return;
+
+	const t = copy[lang];
+	document.documentElement.lang = lang;
+	document.title = t.title;
+	for (const el of document.querySelectorAll('[data-t]')) {
+		const key = el.dataset.t === 'title' ? 'title1' : el.dataset.t;
+		if (t[key] !== undefined) el.textContent = t[key];
+	}
+	document.querySelector('[data-t-aria]').setAttribute('aria-label', t.nav);
+	const hrefs = { home: t.base, about: t.base + 'about/', blog: 'https://blog.sayori.org/' + t.blog, guestbook: 'https://blog.sayori.org/' + t.gb + 'guestbook/' };
+	for (const a of document.querySelectorAll('[data-href]')) if (hrefs[a.dataset.href]) a.href = hrefs[a.dataset.href];
+})();
+</script>
+</body>
+</html>

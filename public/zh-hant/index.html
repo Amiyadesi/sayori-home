@@ -41,7 +41,7 @@
 		<meta name="twitter:description" content="Amiya_desi 的個人首頁，整理作品、專案記錄與公開入口。" />
 		<meta name="twitter:image" content="https://sayori.org/assets/generated/og-amiya.jpg" />
 		<meta name="twitter:image:alt" content="Amiya 在橫線紙上寫下 sayori.org" />
-		<link rel="stylesheet" href="/styles.notebook.min.css?v=20261217-amiya" />
+		<link rel="stylesheet" href="/styles.notebook.min.css?v=20261217-games" />
 		<script type="application/ld+json">{
 	"@context": "https://schema.org",
 	"@graph": [
@@ -178,48 +178,55 @@
 				{
 					"@type": "ListItem",
 					"position": 4,
+					"name": "遊戲",
+					"description": "Steam 遊戲、網頁遊戲與 Game Jam 作品",
+					"url": "https://game.sayori.org/"
+				},
+				{
+					"@type": "ListItem",
+					"position": 5,
 					"name": "软件与服务",
 					"description": "GeoScore Web 软件服务、开源项目、开发计划和使用边界。",
 					"url": "https://sayori.org/services/"
 				},
 				{
 					"@type": "ListItem",
-					"position": 5,
+					"position": 6,
 					"name": "Search Gateway 源码",
 					"description": "可自行部署的统一搜索与证据快照开源项目。",
 					"url": "https://github.com/Amiyadesi/search-gateway"
 				},
 				{
 					"@type": "ListItem",
-					"position": 6,
+					"position": 7,
 					"name": "留言板",
 					"description": "路过时留下小纸条、反馈和读后感的公开入口。",
 					"url": "https://blog.sayori.org/guestbook/"
 				},
 				{
 					"@type": "ListItem",
-					"position": 7,
+					"position": 8,
 					"name": "GitHub",
 					"description": "Amiya_desi 的公开代码和项目仓库。",
 					"url": "https://github.com/Amiyadesi"
 				},
 				{
 					"@type": "ListItem",
-					"position": 8,
+					"position": 9,
 					"name": "资源导航",
 					"description": "按分类整理工具、资料、社区和站点。",
 					"url": "https://nav.sayori.org/"
 				},
 				{
 					"@type": "ListItem",
-					"position": 9,
+					"position": 10,
 					"name": "小工具台",
 					"description": "在浏览器本地处理图片的像素化和图块切片工具。",
 					"url": "https://sayori.org/tools/"
 				},
 				{
 					"@type": "ListItem",
-					"position": 10,
+					"position": 11,
 					"name": "XY-Amiya Studio",
 					"description": "工作室作品、服务与合作入口。",
 					"url": "https://studio.sayori.org/"
@@ -340,29 +347,38 @@
 							<span class="entry-arrow" aria-hidden="true">→</span>
 							<span class="entry-underline" aria-hidden="true"></span>
 						</a>
-						<button class="entry entry-button services-entry" type="button" id="services-open" aria-controls="services-note" aria-expanded="false">
+						<a href="https://game.sayori.org/" class="entry" target="_blank" rel="noopener">
 							<span class="entry-num">04</span>
 							<span class="entry-body">
-								<span class="entry-title">软件与服务</span>
-								<span class="entry-desc">— GeoScore、工具与开发计划</span>
+								<span class="entry-title">遊戲</span>
+								<span class="entry-desc">— Steam 遊戲、網頁遊戲與 Game Jam 作品</span>
+							</span>
+							<span class="entry-arrow" aria-hidden="true">→</span>
+							<span class="entry-underline" aria-hidden="true"></span>
+						</a>
+						<button class="entry entry-button services-entry" type="button" id="services-open" aria-controls="services-note" aria-expanded="false">
+							<span class="entry-num">05</span>
+							<span class="entry-body">
+								<span class="entry-title">軟件與服務</span>
+								<span class="entry-desc">— GeoScore、工具與開發計劃</span>
 							</span>
 							<span class="entry-arrow" aria-hidden="true">↓</span>
 							<span class="entry-underline" aria-hidden="true"></span>
 						</button>
 						<a href="https://nav.sayori.org/" class="entry" target="_blank" rel="noopener">
-							<span class="entry-num">05</span>
+							<span class="entry-num">06</span>
 							<span class="entry-body">
-								<span class="entry-title">资源链接</span>
-								<span class="entry-desc">— 工具、资料与社区导航</span>
+								<span class="entry-title">資源鏈接</span>
+								<span class="entry-desc">— 工具、資料與社區導航</span>
 							</span>
 							<span class="entry-arrow" aria-hidden="true">→</span>
 							<span class="entry-underline" aria-hidden="true"></span>
 						</a>
 						<a href="https://studio.sayori.org/" class="entry" target="_blank" rel="noopener">
-							<span class="entry-num">06</span>
+							<span class="entry-num">07</span>
 							<span class="entry-body">
 								<span class="entry-title">XY-Amiya Studio</span>
-								<span class="entry-desc">— 工作室作品与合作入口</span>
+								<span class="entry-desc">— 工作室作品與合作入口</span>
 							</span>
 							<span class="entry-arrow" aria-hidden="true">→</span>
 							<span class="entry-underline" aria-hidden="true"></span>
@@ -448,7 +464,7 @@
 				<button class="profile-back" type="button" id="services-close" aria-label="返回主纸页">← 返回</button>
 				<span class="profile-pin" aria-hidden="true"></span>
 				<header class="services-head">
-					<p class="profile-kicker">04 / 软件与服务</p>
+					<p class="profile-kicker">05 / 軟件與服務</p>
 					<h2>软件与服务</h2>
 					<p>GeoScore 是当前主要 SaaS，现阶段免费开放且没有站内结账。其他软件、游戏和公开项目按真实开发进度展示。</p>
 				</header>
@@ -498,9 +514,13 @@
 			</section>
 		</div>
 
+		<div class="flash-plane" aria-hidden="true"></div>
 		<div class="glitch-field" aria-hidden="true"></div>
+		<div class="spooky-flash" aria-hidden="true"></div>
 		<div class="restore-field" aria-hidden="true">
+			<div class="warm-bloom" aria-hidden="true"></div>
 		</div>
+		<div class="noise-overlay" aria-hidden="true"></div>
 
 		<section class="truth-layer" aria-label="终端" hidden>
 			<div class="truth-ambient" aria-hidden="true">
@@ -541,7 +561,7 @@
 			<div class="scanlines" aria-hidden="true"></div>
 		</section>
 
-		<script defer src="/script.notebook.js?v=20261217-amiya"></script>
+		<script defer src="/script.notebook.js?v=20261217-games"></script>
 		<script defer src="/analytics.notebook.js?v=20261121-first-party"></script>
 		<script defer src="/umami.notebook.js?v=20260807-perf2"></script>
 	<script type="module" src="/paper-trace.js?v=20261217-amiya"></script>

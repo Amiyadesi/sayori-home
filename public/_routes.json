@@ -1,0 +1,16 @@
+{
+	"version": 1,
+	"include": ["/*"],
+	"exclude": [
+		"/tools/subarutap", "/tools/subarutap/*",
+		"/zh/tools/subarutap", "/zh/tools/subarutap/*",
+		"/zh-hant/tools/subarutap", "/zh-hant/tools/subarutap/*",
+		"/en/tools/subarutap", "/en/tools/subarutap/*",
+		"/ja/tools/subarutap", "/ja/tools/subarutap/*",
+		"/fr/tools/subarutap", "/fr/tools/subarutap/*",
+		"/ko/tools/subarutap", "/ko/tools/subarutap/*",
+		"/es/tools/subarutap", "/es/tools/subarutap/*",
+		"/de/tools/subarutap", "/de/tools/subarutap/*",
+		"/pt-br/tools/subarutap", "/pt-br/tools/subarutap/*"
+	]
+}

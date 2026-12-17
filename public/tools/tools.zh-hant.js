@@ -3,7 +3,7 @@
 
 	const copy = {
 		zh: {
-			brand: "Amiya的書桌", back: "回書桌", subaruTap: "Subaru Tap", localBadge: "本地處理", eyebrow: "sayori.org / tools", title: "素材工具臺", intro: "把圖片變成能直接放進遊戲和網頁的素材", privacy: "文件不會上傳，刷新頁面就會清空",
+			brand: "Amiya的書桌", back: "回書桌", localBadge: "本地處理", eyebrow: "sayori.org / tools", title: "素材工具臺", intro: "把圖片變成能直接放進遊戲和網頁的素材", privacy: "文件不會上傳，刷新頁面就會清空",
 			toolboxLabel: "工具箱", chooseTool: "選擇一個工作流", railNote: "適合快速試參數，結果確認後再下載",
 			pixelTab: "像素化", pixelTabHint: "做出復古顆粒感", tilesTab: "網格切片", tilesTabHint: "整理規則圖集", autotileTab: "自動補全", autotileTabHint: "支持多種輸入輸出",
 			pixelKicker: "01 / pixelizer", pixelTitle: "把圖片變成像素畫", pixelIntro: "先拖入圖片，再拖動參數看結果", tilesKicker: "02 / tile sheet", tilesTitle: "按網格切片", tilesIntro: "用尺寸和偏移控制每一個圖塊", autotileKicker: "03 / autotile", autotileTitle: "生成自動補全圖集", autotileIntro: "支持 Webtyler、Basic、Minitiles 和 RPG Maker 輸入，並導出多種圖集格式",
@@ -15,7 +15,7 @@
 			noImage: "先選擇一張圖片", tooLarge: "圖片超過 10 MB", badImage: "圖片無法讀取", noTiles: "當前偏移和尺寸無法切出完整圖塊", badAutotile: "當前偏移下沒有完整的輸入圖塊", pixelStats: (width, height, pixelSize, palette, style) => `${width} × ${height}px · 像素塊 ${pixelSize}${palette ? ` · ${palette} 色` : ""}${style ? ` · ${style}` : ""}`, tileStats: (columns, rows, width, height) => `${columns} × ${rows} 個圖塊 · 輸出 ${width} × ${height}px`, autotileStats: (format, output, width, height) => `${format} → ${output} · 輸出 ${width} × ${height}px`, pasteReady: "已從剪貼板讀取圖片", ready: "已生成，可以下載", downloaded: "已開始下載", cleared: "已清空",
 		},
 		en: {
-			brand: "Amiya's Desk", back: "Back to desk", subaruTap: "Subaru Tap", localBadge: "Runs locally", eyebrow: "sayori.org / tools", title: "Asset workbench", intro: "Turn images into assets you can use in games and on the web", privacy: "Files never leave this device and clear when you refresh",
+			brand: "Amiya's Desk", back: "Back to desk", localBadge: "Runs locally", eyebrow: "sayori.org / tools", title: "Asset workbench", intro: "Turn images into assets you can use in games and on the web", privacy: "Files never leave this device and clear when you refresh",
 			toolboxLabel: "Toolbox", chooseTool: "Choose a workflow", railNote: "Try parameters quickly, then download when it looks right",
 			pixelTab: "Pixelizer", pixelTabHint: "Make a retro grain", tilesTab: "Grid slicer", tilesTabHint: "Organize a tile sheet", autotileTab: "Auto-tile", autotileTabHint: "Many input and output formats",
 			pixelKicker: "01 / pixelizer", pixelTitle: "Turn an image into pixel art", pixelIntro: "Drop in an image, then tune the result live", tilesKicker: "02 / tile sheet", tilesTitle: "Slice a regular grid", tilesIntro: "Use size and offset to control every tile", autotileKicker: "03 / autotile", autotileTitle: "Build an autotile atlas", autotileIntro: "Convert Webtyler, Basic, Minitiles, or RPG Maker inputs into several atlas formats",

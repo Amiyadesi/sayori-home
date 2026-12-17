@@ -97,3 +97,35 @@ https://value.sayori.org/* https://vault.sayori.org/:splat 301
 /de/resume/index.html /de/resume/ 301
 /pt-br/resume /pt-br/resume/ 301
 /pt-br/resume/index.html /pt-br/resume/ 301
+
+# Subaru Tap has moved to the games site.
+/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/zh/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/zh/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/zh/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/zh-hant/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/zh-hant/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/zh-hant/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/en/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/en/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/en/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/ja/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/ja/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/ja/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/fr/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/fr/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/fr/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/ko/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/ko/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/ko/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/es/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/es/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/es/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/de/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/de/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/de/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301
+/pt-br/tools/subarutap https://game.sayori.org/subaru-tap/ 301
+/pt-br/tools/subarutap/ https://game.sayori.org/subaru-tap/ 301
+/pt-br/tools/subarutap/index.html https://game.sayori.org/subaru-tap/ 301

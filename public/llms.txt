@@ -58,6 +58,7 @@ The GeoScore audit API is public under its documented limits and accepts public 
 
 - About: https://sayori.org/about/
 - Social accounts: https://sayori.org/social/
+- Games on Steam, in the browser, and from game jams: https://game.sayori.org/
 - itch.io: https://amiya-desi.itch.io/
 - Bilibili: https://space.bilibili.com/3546919890585725
 - YouTube: https://www.youtube.com/@Amiya_desi

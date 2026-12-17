@@ -56,9 +56,14 @@ test("home page keeps the compact legacy entry surface", () => {
 	assert.doesNotMatch(home, /class="home-hero"/);
 	assert.doesNotMatch(home, /class="project-showcase"/);
 	assert.doesNotMatch(home, /homepage-sections\.css/);
-	assert.equal(home.match(/class="entry(?:\s|\")/g)?.length, 6);
-	for (const number of ["01", "02", "03", "04", "05", "06"]) {
-		assert.match(home, new RegExp(`class="entry-num">${number}<`));
+	for (const locale of locales) {
+		const html = read("public" + route(locale, "index.html"));
+		const numbers = [...html.matchAll(/class="entry-num">(\d+)</g)].map(match => match[1]);
+		assert.deepEqual(numbers, ["01", "02", "03", "04", "05", "06", "07"], locale.id);
+		const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+		const list = schema["@graph"].find(item => item["@type"] === "ItemList").itemListElement;
+		assert.equal(list[3].url, "https://game.sayori.org/", locale.id);
+		assert.ok(html.includes('href="https://game.sayori.org/" class="entry" target="_blank" rel="noopener"'), locale.id);
 	}
 });
 
@@ -68,7 +73,6 @@ test("sitemap includes all localized landing, about, and services routes", () =>
 	assert.deepEqual(locations, [
 		...corePages.flatMap(page => locales.map(locale => url(locale, page))),
 		"https://sayori.org/tools/",
-		"https://sayori.org/tools/subarutap/",
 		...locales.map(locale => url(locale, "resume/")),
 		"https://sayori.org/manifesto/",
 		"https://sayori.org/zh-hant/manifesto/",
@@ -114,26 +118,23 @@ test("legacy Simplified Chinese shells remain noindex while /en/ is a real canon
 	assert.doesNotMatch(read("public/en/index.html"), /name="robots" content="noindex,follow"/);
 });
 
-test("the remaining utility pages retain their canonical metadata", () => {
-	const tools = read("public/tools/index.html");
-	const subaruTap = read("public/tools/subarutap/index.html");
-	const subaruTapJs = read("public/tools/subarutap/main.js");
-	assert.equal(canonical(tools), "https://sayori.org/tools/");
-	assert.equal(canonical(subaruTap), "https://sayori.org/tools/subarutap/");
-	assert.match(subaruTap, /"@type": "WebApplication"/);
-	assert.match(subaruTap, /https:\/\/github\.com\/Amiyadesi\/subarutap/);
-	assert.match(subaruTap, /<h1 class="sr-only">Subaru Tap/);
-	assert.match(subaruTap, /<nav class="controls"/);
-	assert.match(subaruTap, /subaru_entry-180\.webp 180w/);
-	assert.match(subaruTap, /main\.js\?v=13/);
-	assert.match(subaruTapJs, /avatar\.removeAttribute\('srcset'\)[\s\S]*avatar\.src = 'Image\/subaru_cat\.png'/);
+test("tools stays canonical and old Subaru Tap URLs redirect to the games site", () => {
+	assert.equal(canonical(read("public/tools/index.html")), "https://sayori.org/tools/");
+	const redirects = read("public/_redirects").split(/\r?\n/);
+	const { exclude } = JSON.parse(read("public/_routes.json"));
+	for (const locale of [...locales, { base: "zh" }]) {
+		const from = route(locale, "tools/subarutap");
+		assert.ok(exclude.includes(from) && exclude.includes(from + "/*"), from);
+		for (const suffix of ["", "/", "/index.html"]) {
+			assert.ok(redirects.includes(from + suffix + " https://game.sayori.org/subaru-tap/ 301"), from + suffix);
+		}
+	}
 });
 
 test("Cloudflare Pages keeps the existing security headers", () => {
 	const headers = read("public/_headers");
 	assert.match(headers, /Strict-Transport-Security:\s*max-age=31536000/i);
 	assert.match(headers, /X-Content-Type-Options:\s*nosniff/i);
-	assert.match(headers, /\/tools\/subarutap\/Image\/\*[\s\S]*max-age=31536000, immutable/);
 });
 
 function alternates(html) {

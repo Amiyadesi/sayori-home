@@ -33,6 +33,7 @@ test("public surfaces expose the maintained services and self-hostable projects"
 test("retired and private services are not advertised on public surfaces", () => {
 	for (const relativePath of publicFiles) {
 		const content = read(relativePath);
+		assert.doesNotMatch(content, /subaru[ -]?tap/i, relativePath);
 		for (const host of retiredPublicHosts) {
 			assert.ok(!content.includes(host), `${relativePath}: unexpectedly exposes ${host}`);
 		}
@@ -40,8 +41,8 @@ test("retired and private services are not advertised on public surfaces", () =>
 });
 
 test("localized home data exposes the maintained tools and links", () => {
+	assert.ok(read("public/llms.txt").includes("https://game.sayori.org/"));
 	const expectedLinks = [
-		"/tools/subarutap/",
 		"https://sayori.org/services/",
 		"https://diary.sayori.org/",
 		"https://board.sayori.org/",
@@ -52,8 +53,13 @@ test("localized home data exposes the maintained tools and links", () => {
 	for (const { file: lang } of locales) {
 		const config = JSON.parse(read(`public/assets/data/home-${lang}.json`));
 		const navHref = "https://nav.sayori.org/";
-		const serviceEntry = config.surface.entries.find((entry) => entry.action === "services");
-		assert.ok(serviceEntry, `home-${lang}.json: services panel entry`);
+		const { entries } = config.surface;
+		assert.deepEqual(entries.map(entry => entry.num), ["01", "02", "03", "04", "05", "06", "07"], lang);
+		assert.equal(entries[3].href, "https://game.sayori.org/", lang);
+		assert.equal(entries[3].external, true, lang);
+		assert.equal(entries[4].action, "services", lang);
+		assert.match(config.services.kicker, /^05 /, lang);
+		assert.doesNotMatch(JSON.stringify(config.services), /subaru[ -]?tap/i, lang);
 		const serviceLinks = config.services.items.map((item) => item.href);
 		for (const link of expectedLinks) {
 			assert.ok(serviceLinks.includes(link), `home-${lang}.json: ${link}`);

@@ -24,7 +24,7 @@
 		<link rel="canonical" href="https://sayori.org/es/" />
 		<link rel="sitemap" href="https://sayori.org/sitemap.xml" />
 		<link rel="alternate" type="text/plain" title="llms.txt · El escritorio de Amiya" href="https://sayori.org/llms.txt" />
-		<link rel="preload" as="image" href="/assets/generated/sayori-lineart-512.webp?v=20260807-perf" imagesrcset="/assets/generated/sayori-lineart-256.webp?v=20260807-perf 256w, /assets/generated/sayori-lineart-512.webp?v=20260807-perf 512w, /assets/generated/sayori-lineart.webp 1024w" imagesizes="(max-width: 900px) 118px, 232px" type="image/webp" fetchpriority="high" />
+		<link rel="preload" as="image" href="/assets/generated/amiya-lineart-512.webp?v=20261217-amiya" imagesrcset="/assets/generated/amiya-lineart-256.webp?v=20261217-amiya 256w, /assets/generated/amiya-lineart-512.webp?v=20261217-amiya 512w, /assets/generated/amiya-lineart-1024.webp 1024w" imagesizes="(max-width: 640px) 118px, (max-width: 900px) 160px, 232px" type="image/webp" fetchpriority="high" />
 		<script src="/i18n-bootstrap.js?v=20261211-desk2"></script>
 		<style>html[data-sayori-i18n-pending] body{visibility:hidden}</style>
 		<script defer src="/i18n-router.js?v=20261123-home9"></script>
@@ -34,14 +34,14 @@
 		<meta property="og:url" content="https://sayori.org/es/" />
 		<meta property="og:type" content="website" />
 		<meta property="og:locale" content="es_ES" />
-		<meta property="og:image" content="https://sayori.org/assets/generated/sayori-lineart.webp" />
-		<meta property="og:image:alt" content="Dibujo a línea del escritorio de Amiya" />
+		<meta property="og:image" content="https://sayori.org/assets/generated/og-amiya.jpg" />
+		<meta property="og:image:alt" content="Amiya escribe sayori.org en una hoja de cuaderno" />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content="Amiya_desi · Sitio personal" />
 		<meta name="twitter:description" content="Proyectos, obras y apuntes públicos de Amiya_desi." />
-		<meta name="twitter:image" content="https://sayori.org/assets/generated/sayori-lineart.webp" />
-		<meta name="twitter:image:alt" content="Dibujo a línea del escritorio de Amiya" />
-		<link rel="stylesheet" href="/styles.notebook.min.css?v=20261214-polish" />
+		<meta name="twitter:image" content="https://sayori.org/assets/generated/og-amiya.jpg" />
+		<meta name="twitter:image:alt" content="Amiya escribe sayori.org en una hoja de cuaderno" />
+		<link rel="stylesheet" href="/styles.notebook.min.css?v=20261217-amiya" />
 		<script type="application/ld+json">{
 	"@context": "https://schema.org",
 	"@graph": [
@@ -82,7 +82,7 @@
 			],
 			"url": "https://sayori.org/",
 			"description": "Proyectos, obras y apuntes públicos de Amiya_desi.",
-			"logo": "https://sayori.org/assets/generated/sayori-lineart.webp",
+			"logo": "https://sayori.org/assets/generated/amiya-lineart-512.webp",
 			"email": "mailto:me@sayori.org",
 			"keywords": [
 				"Amiya_desi",
@@ -161,7 +161,7 @@
 			},
 			"primaryImageOfPage": {
 				"@type": "ImageObject",
-				"url": "https://sayori.org/assets/generated/sayori-lineart.webp"
+				"url": "https://sayori.org/assets/generated/og-amiya.jpg"
 			}
 		},
 		{
@@ -269,17 +269,6 @@
 	</head>
 	<body>
 		<div class="desk-surface">
-			<div class="dream-motion" aria-hidden="true">
-				<div class="desk-light desk-light-1"></div>
-				<div class="desk-light desk-light-2"></div>
-				<div class="dream-particles" id="dream-particles"></div>
-				<i class="paper-float paper-float-1"></i>
-				<i class="paper-float paper-float-2"></i>
-				<i class="paper-float paper-float-3"></i>
-				<i class="paper-float paper-float-4"></i>
-			</div>
-			<div class="desk-deco tape-1" aria-hidden="true"></div>
-			<div class="desk-deco tape-2" aria-hidden="true"></div>
 			<button class="desk-deco sticker-heart" type="button" aria-label="Pulsa para ver corazones" id="sticker-heart">♡</button>
 			<div class="heart-burst" id="heart-burst" aria-hidden="true"></div>
 			<div class="side-notes-layer" id="side-notes-layer" aria-label="Nota del libro de visitas"></div>
@@ -329,7 +318,7 @@
 
 				<header class="page-header">
 					<div class="date-row">
-						<span class="date-main" id="date-display">--/--</span>
+						<button type="button" class="date-main" id="date-display">--/--</button>
 						<span class="weather-info" id="weather-display"></span>
 					</div>
 					<h1 class="page-title">
@@ -409,9 +398,6 @@
 							<svg class="doodle doodle-cloud-2" viewBox="0 0 80 40">
 								<path d="M10 30 Q15 12 30 16 Q35 6 50 14 Q62 8 65 20 Q75 22 68 30 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
 							</svg>
-							<svg class="doodle doodle-star" viewBox="0 0 40 40">
-								<path d="M20 5 L23 15 L34 15 L25 22 L28 33 L20 26 L12 33 L15 22 L6 15 L17 15 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-							</svg>
 							<svg class="doodle doodle-swirl" viewBox="0 0 50 50">
 								<path d="M25 25 C25 20 30 18 32 22 C34 26 28 30 25 28 C22 26 20 22 24 20" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
 							</svg>
@@ -419,11 +405,10 @@
 								<path d="M5 20 Q25 5 50 18 L46 12 M50 18 L44 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 							</svg>
 						</div>
-						<div class="ink-drops" id="ink-drops" aria-hidden="true"></div>
 						<canvas class="pencil-canvas" id="pencil-canvas" aria-hidden="true"></canvas>
-						<div class="sticky-note" id="sticky-note" aria-hidden="true">
+						<div class="sticky-note" id="sticky-note">
 							<span class="sticky-pin"></span>
-							<div class="sticky-text" id="sticky-text"></div>
+							<button type="button" class="sticky-text" id="sticky-text"></button>
 						</div>
 					</div>
 				</div>
@@ -439,13 +424,13 @@
 				<div class="paper-tear-strip" aria-hidden="true"></div>
 			</main>
 
-			<div class="sayori-sketch" id="sayori-img">
+			<div class="sayori-sketch" id="sayori-img" role="img" aria-label="Amiya">
 				<img
-					src="/assets/generated/sayori-lineart-512.webp?v=20260807-perf"
-					srcset="/assets/generated/sayori-lineart-256.webp?v=20260807-perf 256w, /assets/generated/sayori-lineart-512.webp?v=20260807-perf 512w, /assets/generated/sayori-lineart.webp 1024w"
-					sizes="(max-width: 900px) 118px, 232px"
-					alt=""
-					loading="eager"
+					src="/assets/generated/amiya-lineart-512.webp?v=20261217-amiya"
+					srcset="/assets/generated/amiya-lineart-256.webp?v=20261217-amiya 256w, /assets/generated/amiya-lineart-512.webp?v=20261217-amiya 512w, /assets/generated/amiya-lineart-1024.webp 1024w"
+					sizes="(max-width: 640px) 118px, (max-width: 900px) 160px, 232px"
+					alt="Amiya"
+					loading="lazy"
 					fetchpriority="high"
 					decoding="async"
 					width="512"
@@ -453,26 +438,26 @@
 					class="sayori-art sayori-art-front"
 				/>
 				<img
-					src="/assets/generated/sayori-lineart-256.webp?v=20260807-perf"
+					src="/assets/generated/amiya-lineart-256.webp?v=20261217-amiya"
 					alt=""
 					aria-hidden="true"
-					loading="eager"
+					loading="lazy"
 					decoding="async"
 					width="256"
 					height="256"
 					class="sayori-art sayori-art-chibi"
 				/>
 				<img
-					src="/assets/generated/sayori-lineart-256.webp?v=20260807-perf"
+					src="/assets/generated/amiya-lineart-256.webp?v=20261217-amiya"
 					alt=""
 					aria-hidden="true"
-					loading="eager"
+					loading="lazy"
 					decoding="async"
 					width="256"
 					height="256"
 					class="sayori-art sayori-art-ghost"
 				/>
-				<span class="sayori-drag-zone" id="sayori-drag-zone" aria-hidden="true"></span>
+				<span class="sayori-drag-zone" id="sayori-drag-zone" aria-hidden="true"><span class="amiya-cursor"></span></span>
 			</div>
 
 			<section class="services-note" id="services-note" hidden inert aria-label="Software y servicios">
@@ -529,13 +514,9 @@
 			</section>
 		</div>
 
-		<div class="flash-plane" aria-hidden="true"></div>
 		<div class="glitch-field" aria-hidden="true"></div>
-		<div class="spooky-flash" aria-hidden="true"></div>
 		<div class="restore-field" aria-hidden="true">
-			<div class="warm-bloom" aria-hidden="true"></div>
 		</div>
-		<div class="noise-overlay" aria-hidden="true"></div>
 
 		<section class="truth-layer" aria-label="Terminal" hidden>
 			<div class="truth-ambient" aria-hidden="true">
@@ -548,7 +529,7 @@
 			<canvas class="matrix-canvas" id="matrix-canvas" aria-hidden="true"></canvas>
 			<div class="truth-glitch-slices" id="truth-glitch-slices" aria-hidden="true"></div>
 			<div class="truth-cameo" id="truth-cameo" aria-hidden="true">
-				<img src="" alt="" decoding="async" />
+				<img alt="" loading="lazy" decoding="async" />
 				<span class="truth-cameo-label"></span>
 			</div>
 			<div class="terminal-window" id="terminal-window">
@@ -576,9 +557,9 @@
 			<div class="scanlines" aria-hidden="true"></div>
 		</section>
 
-		<script defer src="/script.notebook.js?v=20261214-polish"></script>
+		<script defer src="/script.notebook.js?v=20261217-amiya"></script>
 		<script defer src="/analytics.notebook.js?v=20261121-first-party"></script>
 		<script defer src="/umami.notebook.js?v=20260807-perf2"></script>
-	<script type="module" src="/paper-trace.js?v=20261211-desk2"></script>
+	<script type="module" src="/paper-trace.js?v=20261217-amiya"></script>
 	</body>
 </html>

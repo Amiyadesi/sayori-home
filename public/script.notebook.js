@@ -14,8 +14,8 @@ const NOTEBOOK_UI = {
 	"de": { note: "Gästebuchnotiz", tear: "Abreißen", tearLabel: "Diese Notiz abreißen", go: "Willst du dahin? Ich bringe dich hin.", opening: "Öffne", track: "Musikquelle", audioError: "Audio konnte nicht geladen werden. Schließe den Player und versuche es erneut.", paper: "Auf der Rückseite liegt eine unsignierte Kopie. Mit open 0617 kannst du sie lesen." },
 	"pt-BR": { note: "Recado do livro de visitas", tear: "Destacar", tearLabel: "Destacar este recado", go: "Quer ir até lá? Eu te levo.", opening: "Abrindo", track: "Fonte da faixa", audioError: "O áudio não carregou. Feche e tente novamente.", paper: "Há uma cópia sem assinatura no verso. Digite open 0617 para ler." },
 }[PATH_LANG];
-const HOME_DATA_URL = `/assets/data/home-${DATA_LANG}.json?v=20261024-music`;
-const TRUTH_DATA_URL = `/assets/data/lines-${DATA_LANG}.json`;
+const HOME_DATA_URL = `/assets/data/home-${DATA_LANG}.json?v=20261217-amiya`;
+const TRUTH_DATA_URL = `/assets/data/lines-${DATA_LANG}.json?v=20261217-amiya`;
 
 const urlParams = new URLSearchParams(window.location.search);
 const musicProviderOverride = urlParams.get('music');
@@ -74,14 +74,10 @@ const dateDisplay = document.getElementById('date-display');
 const weatherDisplay = document.getElementById('weather-display');
 const sayoriImg = document.getElementById('sayori-img');
 const sayoriDragZone = document.getElementById('sayori-drag-zone');
-const sayoriFront = document.querySelector('.sayori-art-front');
-const sayoriChibi = document.querySelector('.sayori-art-chibi');
 const glitchField = document.querySelector('.glitch-field');
 const restoreField = document.querySelector('.restore-field');
-const dreamParticles = document.getElementById('dream-particles');
 const truthGlitchSlices = document.getElementById('truth-glitch-slices');
 const truthCameo = document.getElementById('truth-cameo');
-const inkDrops = document.getElementById('ink-drops');
 const pencilCanvas = document.getElementById('pencil-canvas');
 const stickyNote = document.getElementById('sticky-note');
 const stickyText = document.getElementById('sticky-text');
@@ -186,15 +182,15 @@ let GLOBAL_CAMEOS = {
 };
 
 const TRANSITION = {
-	collapseMs: 4200,
-	restoreMs: 5200,
+	collapseMs: 850,
+	restoreMs: 900,
 };
 let BILIBILI_URL = 'https://space.bilibili.com/3546919890585725';
 let GUESTBOOK_ENDPOINT = 'https://comments.sayori.org/';
 let GUESTBOOK_PATH = '/guestbook/';
 const SIDE_NOTE_MAX = 4;
 const SIDE_NOTE_MOBILE_MAX = 1;
-const SIDE_NOTE_MOBILE_QUERY = '(max-width: 900px)';
+const SIDE_NOTE_MOBILE_QUERY = '(max-width: 1200px)';
 const SIDE_NOTE_CACHE_KEY = `sayori-side-notes-${PATH_LANG}`;
 
 const STICKY_QUOTES_ZH = [
@@ -232,6 +228,16 @@ let sideNotePool = [];
 const tornSideNoteKeys = new Set();
 const surfaceHideJobs = new WeakMap();
 
+const periods = ['morning', 'day', 'dusk', 'night', 'late'];
+const periodKey = 'amiya-tod';
+const amiyaCameo = { image: GENERATED_BASE + 'terminal-amiya.webp', label: 'amiya.chr' };
+let paperWindow, mirror, badge, lastCommand, finishUndo, finishMeet, meetTimer;
+
+let period;
+try {
+	if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') period = sessionStorage.getItem(periodKey);
+} catch { /* Storage is optional. */ }
+setPeriod(periods.includes(period) ? period : 'auto');
 initDate();
 runWhenIdle(initWeather, 1800);
 loadHomeData().finally(() => {
@@ -241,7 +247,6 @@ loadHomeData().finally(() => {
 	document.body.dataset.surfaceReady = "true";
 	window.dispatchEvent(new Event("sayori:surface-ready"));
 });
-initMotion();
 
 musicBtn?.addEventListener('click', () => toggleMusicPlayer(musicPlayer, musicFrame, MUSIC.ohayouSayori, musicBtn, {
 	hidden: true,
@@ -263,7 +268,7 @@ document.addEventListener('pointerdown', (e) => {
 	activeNote.close({ restoreFocus: false });
 });
 
-// Sayori sticker: only the visible drawing area should start a drag.
+// Amiya sticker: only the visible drawing area should start a drag.
 (() => {
 	if (!sayoriImg || !sayoriDragZone) return;
 	let dragging = false;
@@ -326,6 +331,7 @@ terminalInput?.addEventListener('keydown', (e) => {
 
 document.addEventListener('keydown', (e) => {
 	if (currentLayer !== 'truth') return;
+	if (e.key === 'Escape' && !badge?.matches(':popover-open')) closeMirror();
 	if (document.activeElement !== terminalInput && terminalInput && !locked) {
 		if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
 			terminalInput.focus();
@@ -650,9 +656,6 @@ function applySurfaceConfig(surface) {
 	}
 	renderEntries(surface.entries, surface.entryAriaLabel);
 	renderPageVersion(surface.languageLink, surface.version);
-	if (stickyText && STICKY_QUOTES.length) {
-		renderMarkdownInto(stickyText, randomFrom(STICKY_QUOTES));
-	}
 }
 
 function renderEntries(entries, ariaLabel) {
@@ -916,6 +919,11 @@ function showSurfaceNote(note, openClass) {
 	// Let the closed transform/opacity apply before adding the open class.
 	note.getBoundingClientRect();
 	body.classList.add(openClass);
+	note.onscroll = () => {
+		const range = note.scrollHeight - note.clientHeight;
+		if (range > 0) note.style.setProperty('--pull-y', (note.scrollTop + 16 + (note.clientHeight - 52) * note.scrollTop / range) + 'px');
+	};
+	note.onscroll();
 }
 
 function hideSurfaceNote(note, openClass) {
@@ -959,17 +967,15 @@ async function collapseToTruth() {
 	closeAllMusic();
 	startTruthMusic();
 
-	const durMs = TRANSITION.collapseMs;
+	if (paperWindow && !paperWindow.hidden) paperWindow.querySelector('button').click();
+	document.querySelector('.desk-surface').inert = true;
+	const durMs = prefersReducedMotion() ? 0 : TRANSITION.collapseMs;
 	setCssTimeMs('--collapse-ms', durMs);
 	setCssTimeMs('--glitch-ms', Math.round(durMs * 0.6));
-	playGlitchSfx(durMs);
+	if (durMs) playGlitchSfx(durMs);
 
-	body.classList.add('is-collapsing', 'is-shaking');
-	spawnGlitchBits(180, durMs);
-
-	setTimeout(() => body.classList.remove('is-shaking'), 420);
-	setTimeout(() => spawnSecondShake(), Math.round(durMs * 0.45));
-	setTimeout(() => spawnSecondShake(), Math.round(durMs * 0.75));
+	body.classList.add('is-collapsing');
+	if (durMs) spawnGlitchBits(44, durMs);
 
 	setTimeout(() => {
 		truthLayer?.removeAttribute('hidden');
@@ -980,6 +986,7 @@ async function collapseToTruth() {
 			locked = false;
 			glitchField?.replaceChildren();
 			loadCmdData().finally(() => initTerminal());
+			spawnTruthSlices();
 			spawnDataStream();
 		});
 	}, durMs);
@@ -992,14 +999,19 @@ async function restoreDream() {
 	stopMatrix();
 	stopTruthMusic();
 
-	const durMs = TRANSITION.restoreMs;
+	closeMirror();
+	badge?.hidePopover();
+	clearTimeout(meetTimer);
+	finishMeet = null;
+	finishUndo?.();
+	const durMs = prefersReducedMotion() ? 0 : TRANSITION.restoreMs;
 	setCssTimeMs('--restore-ms', durMs);
-	playRestoreSfx(durMs);
+	if (durMs) playRestoreSfx(durMs);
 
 	body.classList.add('is-restoring');
 	body.classList.remove('is-truth');
 	body.className = body.className.replace(/theme-\w+/g, '').trim();
-	spawnPaperShards(90, durMs);
+	if (durMs) spawnPaperShards(32, durMs);
 
 	setTimeout(() => {
 		body.classList.remove('is-restoring');
@@ -1007,14 +1019,11 @@ async function restoreDream() {
 		restoreField?.querySelectorAll('.paper-shard').forEach((n) => n.remove());
 		dataStream?.replaceChildren();
 		resetTerminalPosition();
+		document.querySelector('.desk-surface').inert = false;
+		cornerFold.focus({ preventScroll: true });
 		currentLayer = 'dream';
 		locked = false;
 	}, durMs);
-}
-
-function spawnSecondShake() {
-	body.classList.add('is-shaking');
-	setTimeout(() => body.classList.remove('is-shaking'), 360);
 }
 
 function spawnGlitchBits(count, totalMs) {
@@ -1071,38 +1080,8 @@ function spawnPaperShards(count, totalMs) {
 
 // ========== MOTION / PARTICLES ==========
 
-function initMotion() {
-	spawnDreamParticles();
-	spawnTruthSlices();
-	initParallax();
-	spawnInkDrops();
-}
-
 function prefersReducedMotion() {
 	return reduceMotionQuery?.matches === true;
-}
-
-function spawnDreamParticles() {
-	if (!dreamParticles || prefersReducedMotion()) return;
-	const count = coarsePointerQuery?.matches ? 14 : 26;
-	const frag = document.createDocumentFragment();
-	for (let i = 0; i < count; i += 1) {
-		const dot = document.createElement('i');
-		const opacity = 0.16 + Math.random() * 0.22;
-		dot.className = 'dream-dot';
-		dot.style.setProperty('--x', `${(Math.random() * 100).toFixed(2)}%`);
-		dot.style.setProperty('--y', `${(Math.random() * 100).toFixed(2)}%`);
-		dot.style.setProperty('--s', `${(0.45 + Math.random() * 0.95).toFixed(2)}rem`);
-		dot.style.setProperty('--o', opacity.toFixed(2));
-		dot.style.setProperty('--o-low', (opacity * 0.72).toFixed(2));
-		dot.style.setProperty('--dx', `${((Math.random() - 0.5) * 4.2).toFixed(2)}rem`);
-		dot.style.setProperty('--dy', `${(-1.6 - Math.random() * 3.8).toFixed(2)}rem`);
-		dot.style.setProperty('--rot', `${((Math.random() - 0.5) * 90).toFixed(0)}deg`);
-		dot.style.setProperty('--dur', `${(12 + Math.random() * 16).toFixed(2)}s`);
-		dot.style.setProperty('--delay', `${(-Math.random() * 18).toFixed(2)}s`);
-		frag.append(dot);
-	}
-	dreamParticles.replaceChildren(frag);
 }
 
 function spawnTruthSlices() {
@@ -1124,23 +1103,6 @@ function spawnTruthSlices() {
 		frag.append(slice);
 	}
 	truthGlitchSlices.replaceChildren(frag);
-}
-
-function spawnInkDrops() {
-	if (!inkDrops || prefersReducedMotion()) return;
-	const spawn = () => {
-		if (currentLayer !== 'dream') return;
-		const drop = document.createElement('i');
-		drop.className = 'ink-drop';
-		drop.style.setProperty('--x', `${10 + Math.random() * 80}%`);
-		drop.style.setProperty('--y', `${20 + Math.random() * 60}%`);
-		drop.style.setProperty('--size', `${1.5 + Math.random() * 3}rem`);
-		drop.style.setProperty('--delay', '0s');
-		inkDrops.append(drop);
-		setTimeout(() => drop.remove(), 3600);
-	};
-	setInterval(spawn, 4000 + Math.random() * 3000);
-	setTimeout(spawn, 1200);
 }
 
 function spawnDataStream() {
@@ -1165,54 +1127,272 @@ function spawnDataStream() {
 	dataStream.append(frag);
 }
 
-function initParallax() {
-	if (prefersReducedMotion()) return;
-	let targetX = 0;
-	let targetY = 0;
-	let raf = 0;
-	const px = (value) => `${value.toFixed(2)}px`;
-	const pct = (value) => `${value.toFixed(2)}%`;
-	const apply = () => {
-		raf = 0;
-		root.style.setProperty('--desk-motion-x', px(targetX * -10));
-		root.style.setProperty('--desk-motion-y', px(targetY * -8));
-		root.style.setProperty('--dream-particles-x', px(targetX * 18));
-		root.style.setProperty('--dream-particles-y', px(targetY * 14));
-		root.style.setProperty('--bg-doodle-x', px(targetX * 8));
-		root.style.setProperty('--bg-doodle-y', px(targetY * 6));
-		root.style.setProperty('--truth-glow-a-x', pct(70 + targetX * 2));
-		root.style.setProperty('--truth-glow-a-y', pct(20 + targetY * 2));
-		root.style.setProperty('--truth-glow-b-x', pct(30 - targetX * 2));
-		root.style.setProperty('--truth-glow-b-y', pct(80 - targetY * 2));
-		root.style.setProperty('--truth-ambient-x', px(targetX * -14));
-		root.style.setProperty('--truth-ambient-y', px(targetY * -10));
-		root.style.setProperty('--truth-grid-x', px(targetX * 18));
-		root.style.setProperty('--truth-grid-y', px(targetY * 10));
-		root.style.setProperty('--truth-cameo-x', px(targetX * 18));
-		root.style.setProperty('--truth-cameo-y', px(targetY * 12));
-		root.style.setProperty('--terminal-x', px(targetX * 4));
-		root.style.setProperty('--terminal-y', px(targetY * 3));
+// ========== AMIYA'S NOTEBOOK ==========
+
+function localPeriod() {
+	const hour = new Date().getHours();
+	return hour < 5 ? 'late' : hour < 10 ? 'morning' : hour < 16 ? 'day' : hour < 19 ? 'dusk' : 'night';
+}
+
+function setPeriod(period) {
+	root.dataset.tod = period === 'auto' ? localPeriod() : period;
+	try {
+		if (period === 'auto') sessionStorage.removeItem(periodKey);
+		else sessionStorage.setItem(periodKey, period);
+	} catch { /* The dial still works when storage is disabled. */ }
+}
+
+function nextPeriod() {
+	return periods[(periods.indexOf(root.dataset.tod) + 1) % periods.length];
+}
+
+function drawing(file) {
+	const img = new Image();
+	img.loading = 'lazy';
+	img.decoding = 'async';
+	img.alt = '';
+	img.src = GENERATED_BASE + file + '.webp';
+	return img;
+}
+
+function flashDrawing(parent, name, duration) {
+	parent.querySelector('.pose-' + name)?.remove();
+	const img = drawing(name + '-256');
+	img.className = 'pose pose-' + name;
+	parent.append(img);
+	setTimeout(() => img.remove(), duration);
+}
+
+// The paper and the read-only terminal share the same movable frame.
+function floatingWindow(label, closeLabel, onClose, onEdge) {
+	const panel = document.createElement('section');
+	panel.className = 'small-window';
+	panel.setAttribute('aria-label', label);
+	const handle = document.createElement('header');
+	handle.tabIndex = 0;
+	handle.textContent = label;
+	const close = document.createElement('button');
+	close.type = 'button';
+	close.textContent = '×';
+	close.setAttribute('aria-label', closeLabel);
+	handle.append(close);
+	panel.append(handle);
+	document.body.append(panel);
+	let drag;
+	function place(x, y) {
+		const right = innerWidth - panel.offsetWidth;
+		const bottom = innerHeight - panel.offsetHeight;
+		panel.style.left = Math.max(0, Math.min(x, right)) + 'px';
+		panel.style.top = Math.max(0, Math.min(y, bottom)) + 'px';
+		if (Math.min(x, y, right - x, bottom - y) <= 2 && onEdge) {
+			onEdge(panel);
+			onEdge = null;
+		}
+	}
+	handle.onpointerdown = e => {
+		if (e.target === close || e.button !== 0) return;
+		drag = [e.clientX - panel.offsetLeft, e.clientY - panel.offsetTop];
+		handle.setPointerCapture(e.pointerId);
 	};
-	const queue = () => { if (!raf) raf = requestAnimationFrame(apply); };
-	const setFromPoint = (x, y) => {
-		targetX = Math.max(-1, Math.min(1, (x / window.innerWidth - 0.5) * 2));
-		targetY = Math.max(-1, Math.min(1, (y / window.innerHeight - 0.5) * 2));
-		queue();
+	handle.onpointermove = e => {
+		if (drag) place(e.clientX - drag[0], e.clientY - drag[1]);
 	};
-	window.addEventListener('pointermove', (e) => setFromPoint(e.clientX, e.clientY), { passive: true });
-	window.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; queue(); }, { passive: true });
+	handle.onlostpointercapture = () => { drag = null; };
+	handle.onkeydown = e => {
+		const step = { ArrowUp: [0,-24], ArrowDown: [0,24], ArrowLeft: [-24,0], ArrowRight: [24,0] }[e.key];
+		if (!step) return;
+		e.preventDefault();
+		place(panel.offsetLeft + step[0], panel.offsetTop + step[1]);
+	};
+	close.onclick = onClose;
+	return panel;
+}
+
+window.addEventListener('resize', () => {
+	for (const panel of document.querySelectorAll('.small-window')) {
+		panel.style.left = '';
+		panel.style.top = '';
+	}
+});
+
+function initAmiya(copy) {
+	const page = document.querySelector('.notebook-page');
+	const original = stickyText.textContent;
+	const revision = copy.revisions.find(([word]) => original.includes(word));
+	const clip = document.createElement('button');
+	clip.className = 'hairclip';
+	clip.setAttribute('aria-label', copy.clip);
+	clip.setAttribute('aria-expanded', 'false');
+	const tape = document.createElement('button');
+	tape.className = 'tape-1';
+	tape.setAttribute('aria-label', copy.tape);
+	const note = document.createElement('aside');
+	note.className = 'pencil-aside';
+	note.setAttribute('role', 'status');
+	page.append(clip, tape);
+	const margin = page.querySelector('.margin-note');
+	margin.removeAttribute('aria-hidden');
+	margin.append(note);
+
+	let lines = 0, fadeTimer, rewind;
+	let mask = 0;
+	try { mask = Number(localStorage.getItem('amiya-stars')) & 7; } catch { /* Private browsing. */ }
+	function narrate(line) {
+		// Save the last line for the constellation.
+		if (lines >= (mask === 7 ? 3 : 2)) return;
+		lines++;
+		note.textContent = line;
+		note.classList.add('written');
+		clearTimeout(fadeTimer);
+		fadeTimer = setTimeout(() => note.classList.remove('written'), 3400);
+	}
+	for (let i = 0; i < 3; i++) {
+		const star = document.createElement('button');
+		const bit = 1 << i;
+		star.className = 'pencil-star star-' + i;
+		star.setAttribute('aria-label', copy.star + ' ' + (i + 1));
+		star.setAttribute('aria-pressed', String(!!(mask & bit)));
+		star.onclick = () => {
+			if (mask & bit) return;
+			mask |= bit;
+			star.setAttribute('aria-pressed', 'true');
+			try { localStorage.setItem('amiya-stars', mask); } catch { /* Keep this page lit. */ }
+			if (mask === 7) narrate(copy.stars);
+		};
+		page.append(star);
+	}
+
+	dateDisplay.onclick = () => {
+		setPeriod(nextPeriod());
+		flashDrawing(dateDisplay.parentElement, 'watch', 1600);
+		narrate(copy.watch);
+	};
+
+	let taps = 0, lastTap = 0, dropTimer;
+	function putBack() {
+		clearTimeout(dropTimer);
+		page.classList.remove('dropped');
+		page.parentNode.querySelector('.pose-lift')?.remove();
+	}
+	tape.onclick = () => {
+		const now = performance.now();
+		taps = now - lastTap < 600 ? taps + 1 : 1;
+		lastTap = now;
+		if (taps < 3) return;
+		taps = 0;
+		flashDrawing(page.parentNode, 'lift', 1120);
+		const repaired = tape.classList.contains('repaired');
+		page.classList.add('dropped');
+		tape.classList.add('repaired');
+		dropTimer = setTimeout(putBack, 1120);
+		rewind = () => {
+			putBack();
+			tape.classList.toggle('repaired', repaired);
+			return page;
+		};
+		narrate(copy.drop);
+	};
+
+	function openPaper() {
+		if (paperWindow) {
+			paperWindow.hidden = false;
+		} else {
+			paperWindow = floatingWindow(copy.clip, copy.close, closePaper, panel => {
+				flashDrawing(panel, 'hang', 1950);
+				narrate(copy.window);
+			});
+			paperWindow.classList.add('other-paper');
+		}
+		const other = nextPeriod();
+		paperWindow.dataset.tod = other;
+		paperWindow.querySelector('article')?.remove();
+		paperWindow.querySelector('header').firstChild.data = copy.times[other];
+		const sheet = document.createElement('article');
+		const heading = document.createElement('strong');
+		heading.textContent = document.querySelector('.title-text').textContent;
+		const when = document.createElement('small');
+		when.textContent = dateDisplay.textContent;
+		const quote = document.createElement('p');
+		quote.textContent = stickyText.querySelector('del') ? original.replace(...revision) : original;
+		sheet.append(when, heading, quote, drawing('amiya-peek-512'));
+		paperWindow.append(sheet);
+		clip.setAttribute('aria-expanded', 'true');
+		paperWindow.querySelector('header').focus({ preventScroll: true });
+	}
+	function closePaper() {
+		paperWindow.hidden = true;
+		clip.setAttribute('aria-expanded', 'false');
+		clip.focus({ preventScroll: true });
+		rewind = () => {
+			paperWindow.hidden = false;
+			clip.setAttribute('aria-expanded', 'true');
+			paperWindow.querySelector('header').focus({ preventScroll: true });
+			return paperWindow;
+		};
+	}
+	clip.onclick = () => {
+		if (paperWindow && !paperWindow.hidden) closePaper();
+		else {
+			rewind = null;
+			openPaper();
+		}
+	};
+	document.addEventListener('keydown', e => {
+		if (currentLayer !== 'dream' || root.dataset.p34 || getActiveSurfaceNote()) return;
+		if (e.key === 'Escape' && paperWindow && !paperWindow.hidden) closePaper();
+		if (rewind && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.matches('input,textarea,select,[contenteditable]')) {
+			e.preventDefault();
+			const target = rewind();
+			rewind = null;
+			if (!prefersReducedMotion()) target.animate({ translate: ['0 0', '-6px 4px', '5px 0', '-4px 2px', '0 0'] }, 185);
+		}
+	});
+
+	if (revision) {
+		const [word, replacement] = revision;
+		const [before, after] = original.split(word);
+		function revise() {
+			if (stickyText.querySelector('del')) {
+				stickyText.textContent = original;
+				return;
+			}
+			flashDrawing(stickyNote, 'pen', 1650);
+			const old = document.createElement('del');
+			old.textContent = word;
+			const ink = document.createElement('ins');
+			ink.textContent = replacement;
+			stickyText.replaceChildren(before, old, ink, after);
+			narrate(copy.pen);
+		}
+		stickyText.ondblclick = revise;
+		stickyText.onclick = e => { if (e.detail === 0) revise(); };
+		let hold, startX, startY;
+		stickyText.onpointerdown = e => {
+			if (e.pointerType === 'mouse') return;
+			startX = e.clientX;
+			startY = e.clientY;
+			hold = setTimeout(revise, 550);
+			stickyText.setPointerCapture(e.pointerId);
+		};
+		stickyText.onlostpointercapture = () => clearTimeout(hold);
+		stickyText.oncontextmenu = e => e.preventDefault();
+		stickyText.onpointermove = e => {
+			if (Math.hypot(e.clientX - startX, e.clientY - startY) > 3) clearTimeout(hold);
+		};
+	}
 }
 
 // ========== DREAM INTERACTIONS ==========
 
 function initDreamInteractions() {
 	initStickyNote();
+	if (homeData?.amiya) initAmiya(homeData.amiya);
 	initPencilDraw();
 	initHeartBurst();
 }
 
 function initSideNotes() {
-	if (!sideNotesLayer || prefersReducedMotion()) return;
+	if (!sideNotesLayer) return;
 	const cachedNotes = readCachedSideNotes();
 	if (cachedNotes.length) {
 		sideNotePool = shuffle(cachedNotes);
@@ -1264,7 +1444,7 @@ function fillSideNoteSlots() {
 
 function createSideNote(index) {
 	const note = document.createElement('article');
-	note.className = 'side-note is-entering';
+	note.className = 'side-note';
 	note.setAttribute('aria-label', NOTEBOOK_UI.note);
 	note.dataset.noteSlot = String(index);
 	const content = document.createElement('span');
@@ -1281,9 +1461,6 @@ function createSideNote(index) {
 	note.append(tear, content);
 	placeSideNote(note, index);
 	if (!assignSideNoteText(note)) return null;
-	note.addEventListener('animationend', (event) => {
-		if (event.animationName === 'sideNoteIn') note.classList.remove('is-entering');
-	});
 	return note;
 }
 
@@ -1295,7 +1472,6 @@ function placeSideNote(note, index) {
 		note.style.setProperty('--note-mobile-x', '-0.55rem');
 		note.style.setProperty('--note-mobile-bottom', 'clamp(2.2rem, 6vh, 4rem)');
 		note.style.setProperty('--note-tilt', `${tilt}deg`);
-		note.style.setProperty('--note-delay', `${Math.min(index * 90, 220)}ms`);
 		return;
 	}
 	const leftSide = index % 2 === 0;
@@ -1307,7 +1483,6 @@ function placeSideNote(note, index) {
 	note.style.setProperty('--note-top', `${top}%`);
 	note.style.setProperty('--note-outer', `${outer}vw`);
 	note.style.setProperty('--note-tilt', `${tilt}deg`);
-	note.style.setProperty('--note-delay', `${Math.min(index * 70, 320)}ms`);
 }
 
 function getSideNoteLimit() {
@@ -1315,7 +1490,7 @@ function getSideNoteLimit() {
 }
 
 function isSideNoteMobile() {
-	return window.matchMedia?.(SIDE_NOTE_MOBILE_QUERY)?.matches || window.innerWidth <= 900;
+	return window.matchMedia(SIDE_NOTE_MOBILE_QUERY).matches;
 }
 
 function tearSideNote(note) {
@@ -1548,7 +1723,7 @@ function shuffle(items) {
 
 function initStickyNote() {
 	if (!stickyNote || !stickyText) return;
-	stickyText.textContent = STICKY_QUOTES[Math.floor(Math.random() * STICKY_QUOTES.length)];
+	stickyText.textContent = randomFrom(STICKY_QUOTES);
 
 	let dragging = false;
 	let startX = 0, startY = 0, origLeft = 0, origTop = 0;
@@ -1572,6 +1747,7 @@ function initStickyNote() {
 		const pt = e.touches ? e.touches[0] : e;
 		const dx = pt.clientX - startX;
 		const dy = pt.clientY - startY;
+		if (Math.hypot(dx, dy) < 4) return;
 		stickyNote.style.left = `${origLeft + dx}px`;
 		stickyNote.style.top = `${origTop + dy}px`;
 		stickyNote.style.bottom = 'auto';
@@ -1584,12 +1760,13 @@ function initStickyNote() {
 	};
 
 	stickyNote.addEventListener('pointerdown', onDown);
+	document.addEventListener('pointercancel', onUp);
 	document.addEventListener('pointermove', onMove, { passive: true });
 	document.addEventListener('pointerup', onUp);
 }
 
 function initPencilDraw() {
-	if (!pencilCanvas || prefersReducedMotion() || coarsePointerQuery?.matches) return;
+	if (!pencilCanvas || coarsePointerQuery?.matches) return;
 	const ctx = pencilCanvas.getContext('2d');
 	const resize = () => {
 		const parent = pencilCanvas.parentElement;
@@ -1624,14 +1801,20 @@ function initPencilDraw() {
 		ctx.stroke();
 	});
 
-	pencilCanvas.addEventListener('pointerup', () => { drawing = false; });
-
-	setInterval(() => {
-		ctx.globalCompositeOperation = 'destination-out';
-		ctx.fillStyle = 'rgba(0,0,0,0.03)';
-		ctx.fillRect(0, 0, pencilCanvas.width, pencilCanvas.height);
-		ctx.globalCompositeOperation = 'source-over';
-	}, 120);
+	let fade;
+	pencilCanvas.addEventListener('pointerup', () => {
+		drawing = false;
+		clearInterval(fade);
+		if (prefersReducedMotion()) return;
+		let remaining = 48;
+		fade = setInterval(() => {
+			ctx.globalCompositeOperation = 'destination-out';
+			ctx.fillStyle = 'rgba(0,0,0,0.09)';
+			ctx.fillRect(0, 0, pencilCanvas.width, pencilCanvas.height);
+			ctx.globalCompositeOperation = 'source-over';
+			if (!--remaining) clearInterval(fade);
+		}, 120);
+	});
 }
 
 function initHeartBurst() {
@@ -1725,7 +1908,7 @@ function startMatrix() {
 			if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) drops[i] = 0;
 			drops[i] += 1;
 		}
-		matrixRaf = requestAnimationFrame(draw);
+		if (!prefersReducedMotion()) matrixRaf = requestAnimationFrame(draw);
 	};
 	draw();
 }
@@ -1784,6 +1967,13 @@ function normalizeCameoCommand(cmd) {
 function parseCameoCommand(cmd) {
 	const normalized = normalizeCameoCommand(cmd);
 	if (!normalized) return null;
+	// Keep the bare name in the original egg table, not the generic role matcher.
+	if (cmdData?.amiya) {
+		if (['amiya.chr', 'cat amiya.chr', 'cat .amiya.chr', 'open amiya.chr'].includes(normalized))
+			return { ...amiyaCameo, line: cmdData.amiya.chr };
+		if (['delete amiya', 'rm amiya.chr', 'rm .amiya.chr'].includes(normalized))
+			return { ...amiyaCameo, line: cmdData.amiya.delete, tone: 'strong' };
+	}
 	if (Object.prototype.hasOwnProperty.call(GLOBAL_CAMEOS, normalized)) return { ...GLOBAL_CAMEOS[normalized] };
 
 	const roles = Object.keys(ROLE_CAMEOS);
@@ -1873,16 +2063,155 @@ function setCssTimeMs(name, ms) {
 	root.style.setProperty(name, `${Math.round(ms)}ms`);
 }
 
+// ========== MARGINALIA IN THE TERMINAL ==========
+
+function openMirror(copy) {
+	if (mirror) return;
+	const panel = floatingWindow(copy.mirror, cmdData.terminal.closeAriaLabel, closeMirror);
+	panel.classList.add('terminal-mirror');
+	const output = document.createElement('div');
+	output.className = 'terminal-output';
+	panel.append(output);
+	// Only copy the lines that changed, including during reverse typing.
+	const copies = new WeakMap();
+	function append(line) {
+		const twin = line.cloneNode(true);
+		copies.set(line, twin);
+		output.append(twin);
+	}
+	for (const line of terminalOutput.children) append(line);
+	output.scrollTop = output.scrollHeight;
+	const observer = new MutationObserver(changes => {
+		for (const { target, removedNodes, addedNodes } of changes) {
+			if (target === terminalOutput) {
+				for (const line of removedNodes) copies.get(line).remove();
+				for (const line of addedNodes) append(line);
+			} else {
+				copies.get(target).replaceChildren(...target.cloneNode(true).childNodes);
+			}
+		}
+		output.scrollTop = output.scrollHeight;
+	});
+	observer.observe(terminalOutput, { childList: true, subtree: true });
+	mirror = { panel, observer };
+}
+
+function closeMirror() {
+	if (!mirror) return;
+	mirror.observer.disconnect();
+	mirror.panel.remove();
+	mirror = null;
+	terminalInput.focus();
+}
+
+function showBadge(copy) {
+	if (!badge) {
+		badge = document.createElement('figure');
+		badge.className = 'amiya-id';
+		badge.popover = 'auto';
+		const image = drawing('id-cut-384');
+		image.alt = copy.photo;
+		const name = document.createElement('figcaption');
+		name.textContent = 'Amiya · V3.4';
+		badge.append(image, name);
+		truthLayer.append(badge);
+	}
+	badge.showPopover();
+}
+
+function undoOutput(copy, echo) {
+	const prev = lastCommand;
+	lastCommand = null;
+	if (!prev?.isConnected) {
+		appendOutput(copy.empty, 'muted');
+		return;
+	}
+	const lines = [];
+	for (let p = echo.previousElementSibling; p !== prev; p = p.previousElementSibling) lines.push(p);
+	const text = lines.map(p => Array.from(p.textContent));
+	const size = text.reduce((sum, chars) => sum + chars.length, 0);
+	const start = performance.now();
+	let frame;
+	finishUndo = () => {
+		cancelAnimationFrame(frame);
+		for (const line of lines) line.remove();
+		prev.remove();
+		if (prev.editedLine) prev.editedLine.textContent = prev.editedLine.querySelector('del').textContent;
+		appendOutput(copy.undo, 'muted');
+		finishUndo = null;
+	};
+	function erase(now) {
+		if (prefersReducedMotion() || !size || now - start >= 460) return finishUndo();
+		let left = Math.floor(size * (now - start) / 460);
+		for (let i = 0; i < lines.length; i++) {
+			const chars = text[i];
+			const remaining = chars.slice(0, Math.max(0, chars.length - left)).join('');
+			if (lines[i].textContent !== remaining) lines[i].textContent = remaining;
+			left -= chars.length;
+			if (left <= 0) break;
+		}
+		frame = requestAnimationFrame(erase);
+	}
+	erase(start);
+}
+
+function tryAmiyaCommand(cmd, raw, echo) {
+	const copy = cmdData?.amiya;
+	if (!copy) return false;
+	if (['whois amiya', 'whois amiya_desi'].includes(cmd)) printLines(copy.profile);
+	else if (['cat id.png', 'whois amiya --photo'].includes(cmd)) showBadge(copy);
+	else if (['v3.4', 'version amiya'].includes(cmd)) printLines(copy.version);
+	else if (['sudo edit', 'sudo amiya'].includes(cmd)) appendOutput(copy.sudo, 'sayori-text');
+	else if (['hairclip', 'clip', 'window'].includes(cmd)) openMirror(copy);
+	else if (['meet', 'sayori amiya', 'amiya sayori'].includes(cmd)) {
+		showTruthCameo(ROLE_CAMEOS.sayori);
+		appendOutput(copy.meet[0], 'sayori-text');
+		finishMeet = () => {
+			clearTimeout(meetTimer);
+			finishMeet = null;
+			showTruthCameo(amiyaCameo);
+			appendOutput(copy.meet[1], 'info');
+		};
+		meetTimer = setTimeout(finishMeet, 1450);
+	} else if (/^(?:edit(?:\s+.*)?|vim|nano)$/.test(cmd)) {
+		let line = echo.previousElementSibling;
+		while (line && (line.classList.contains('cmd-echo') || !line.textContent)) line = line.previousElementSibling;
+		if (line) {
+			const old = document.createElement('del');
+			old.textContent = line.textContent;
+			const ink = document.createElement('ins');
+			ink.textContent = raw.replace(/^\/?\S+\s*/, '') || randomFrom(copy.edits);
+			line.replaceChildren(old, ' ', ink);
+			echo.editedLine = line;
+		}
+		appendOutput(copy.reaction, 'sayori-text');
+	} else if (cmd === 'watch' || cmd === 'time' || /^time (morning|day|dusk|night|late|auto)$/.test(cmd)) {
+		if (cmd.startsWith('time ')) setPeriod(cmd.slice(5));
+		const period = root.dataset.tod;
+		appendOutput(copy.times[period] + ' · ' + period, 'info');
+	} else return false;
+	return true;
+}
+
+
 // ========== COMMAND HANDLER ==========
 
 function handleCommand(raw) {
 	if (!window.dispatchEvent(new CustomEvent("sayori:command", {detail:raw,cancelable:true}))) return;
-	appendOutput(`> ${raw}`, 'cmd-echo');
+	finishMeet?.();
+	finishUndo?.();
+	const echo = appendOutput('> ' + raw, 'cmd-echo');
 	const trimmed = raw.trim();
 	const lowered = trimmed.toLowerCase();
 	const cmd = lowered.replace(/^\//, '');
-	const terminalUrl = parseTerminalUrl(trimmed);
+	// A bare character filename also parses as a URL.
+	const terminalUrl = cmd === 'amiya.chr' ? null : parseTerminalUrl(trimmed);
 
+	if (cmdData?.amiya && ['undo', 'ctrl+z', 'rewind'].includes(cmd)) {
+		undoOutput(cmdData.amiya, echo);
+		return;
+	}
+	lastCommand = echo;
 	if (terminalUrl) {
 		appendOutput(NOTEBOOK_UI.go, 'sayori-text');
 		setTimeout(() => { window.open(terminalUrl, '_blank', 'noopener'); }, 650);
@@ -1891,6 +2220,7 @@ function handleCommand(raw) {
 	} else if (cmd === 'ls' || cmd === 'ls -a') {
 		printLines(cmdData?.responses?.ls || ['sayori.txt']);
 		appendOutput('.0617', 'muted');
+		if (cmd === 'ls -a') appendOutput('.amiya.chr', 'muted');
 	} else if (cmd === 'cat 0617' || cmd === 'cat .0617') {
 		appendOutput(`06 / 17 · ${NOTEBOOK_UI.paper}`, 'muted');
 	} else if (cmd === 'help') {
@@ -1916,7 +2246,7 @@ function handleCommand(raw) {
 		printLines(cmdData?.responses?.diary_text || ['file not found.']);
 	} else if (cmd.startsWith('color')) {
 		handleColor(cmd);
-	} else if (tryCameoCommand(cmd)) {
+	} else if (tryAmiyaCommand(cmd, trimmed, echo) || tryCameoCommand(cmd)) {
 		// handled
 	} else if (tryHiddenCommand(cmd)) {
 		// handled
@@ -1986,6 +2316,7 @@ function appendOutput(text, cls) {
 	p.textContent = text;
 	terminalOutput?.append(p);
 	scrollTerminal();
+	return p;
 }
 
 function scrollTerminal() {
@@ -1994,6 +2325,7 @@ function scrollTerminal() {
 
 function initTerminal() {
 	if (!terminalOutput) return;
+	lastCommand = null;
 	terminalOutput.innerHTML = '';
 	const greeting = cmdData?.greeting || (PATH_LANG.startsWith('zh') ? 'sayori.exe 已启动。输入 /help 查看可用指令。' : 'sayori.exe started. Type /help.');
 	appendOutput(greeting, 'sayori-text');

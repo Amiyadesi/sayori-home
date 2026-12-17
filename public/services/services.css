@@ -180,12 +180,11 @@ h1 {
 
 .hero-art {
 	position: absolute;
-	right: max(1rem, calc((100vw - 72rem) / 2));
-	bottom: -1.8rem;
-	width: 20rem;
-	max-height: 28rem;
+	right: 0;
+	bottom: 0;
+	width: clamp(9rem, 100% - 38rem, 20rem);
+	height: auto;
 	object-fit: contain;
-	opacity: 0.45;
 	pointer-events: none;
 }
 
@@ -516,10 +515,8 @@ h1 {
 	}
 
 	.hero-art {
-		right: -2rem;
-		bottom: -2.5rem;
-		width: 14rem;
-		opacity: 0.28;
+		right: -1rem;
+		width: 8rem;
 	}
 
 	.content-band {

@@ -14,7 +14,7 @@ const NOTEBOOK_UI = {
 	"de": { note: "Gästebuchnotiz", tear: "Abreißen", tearLabel: "Diese Notiz abreißen", go: "Willst du dahin? Ich bringe dich hin.", opening: "Öffne", track: "Musikquelle", audioError: "Audio konnte nicht geladen werden. Schließe den Player und versuche es erneut.", paper: "Auf der Rückseite liegt eine unsignierte Kopie. Mit open 0617 kannst du sie lesen." },
 	"pt-BR": { note: "Recado do livro de visitas", tear: "Destacar", tearLabel: "Destacar este recado", go: "Quer ir até lá? Eu te levo.", opening: "Abrindo", track: "Fonte da faixa", audioError: "O áudio não carregou. Feche e tente novamente.", paper: "Há uma cópia sem assinatura no verso. Digite open 0617 para ler." },
 }[PATH_LANG];
-const HOME_DATA_URL = `/assets/data/home-${DATA_LANG}.json?v=20261217-amiya`;
+const HOME_DATA_URL = `/assets/data/home-${DATA_LANG}.json?v=20261217-games`;
 const TRUTH_DATA_URL = `/assets/data/lines-${DATA_LANG}.json?v=20261217-amiya`;
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -182,8 +182,8 @@ let GLOBAL_CAMEOS = {
 };
 
 const TRANSITION = {
-	collapseMs: 850,
-	restoreMs: 900,
+	collapseMs: 4200,
+	restoreMs: 5200,
 };
 let BILIBILI_URL = 'https://space.bilibili.com/3546919890585725';
 let GUESTBOOK_ENDPOINT = 'https://comments.sayori.org/';
@@ -241,6 +241,21 @@ setPeriod(periods.includes(period) ? period : 'auto');
 initDate();
 runWhenIdle(initWeather, 1800);
 loadHomeData().finally(() => {
+	// Project 34 assigns its six lines by the original entry order.
+	const games = document.querySelector('.entries a[href="https://game.sayori.org/"]');
+	if (games && urlParams.get('paper') === '0617') {
+		const showGames = show => {
+			if (show) servicesOpen.before(games);
+			else games.remove();
+			document.querySelectorAll('.entries .entry-num').forEach((num, i) => {
+				num.textContent = String(i + 1).padStart(2, '0');
+			});
+		};
+		showGames(false);
+		window.addEventListener('p34:normal-return', () => showGames(true));
+		window.addEventListener('p34:entry-error', () => showGames(true));
+		window.addEventListener('popstate', () => showGames(new URLSearchParams(location.search).get('paper') !== '0617'));
+	}
 	window.SayoriI18n?.ready?.();
 	initDreamInteractions();
 	initSideNotes();
@@ -972,10 +987,14 @@ async function collapseToTruth() {
 	const durMs = prefersReducedMotion() ? 0 : TRANSITION.collapseMs;
 	setCssTimeMs('--collapse-ms', durMs);
 	setCssTimeMs('--glitch-ms', Math.round(durMs * 0.6));
-	if (durMs) playGlitchSfx(durMs);
-
-	body.classList.add('is-collapsing');
-	if (durMs) spawnGlitchBits(44, durMs);
+	if (durMs) {
+		playGlitchSfx(durMs);
+		body.classList.add('is-collapsing', 'is-shaking');
+		spawnGlitchBits(180, durMs);
+		setTimeout(() => body.classList.remove('is-shaking'), 420);
+		setTimeout(spawnSecondShake, Math.round(durMs * 0.45));
+		setTimeout(spawnSecondShake, Math.round(durMs * 0.75));
+	}
 
 	setTimeout(() => {
 		truthLayer?.removeAttribute('hidden');
@@ -1004,18 +1023,21 @@ async function restoreDream() {
 	clearTimeout(meetTimer);
 	finishMeet = null;
 	finishUndo?.();
+	truthLayer.inert = true;
 	const durMs = prefersReducedMotion() ? 0 : TRANSITION.restoreMs;
 	setCssTimeMs('--restore-ms', durMs);
-	if (durMs) playRestoreSfx(durMs);
-
-	body.classList.add('is-restoring');
+	if (durMs) {
+		playRestoreSfx(durMs);
+		body.classList.add('is-restoring');
+		spawnPaperShards(90, durMs);
+	}
 	body.classList.remove('is-truth');
 	body.className = body.className.replace(/theme-\w+/g, '').trim();
-	if (durMs) spawnPaperShards(32, durMs);
 
 	setTimeout(() => {
 		body.classList.remove('is-restoring');
 		truthLayer?.setAttribute('hidden', '');
+		truthLayer.inert = false;
 		restoreField?.querySelectorAll('.paper-shard').forEach((n) => n.remove());
 		dataStream?.replaceChildren();
 		resetTerminalPosition();
@@ -1024,6 +1046,11 @@ async function restoreDream() {
 		currentLayer = 'dream';
 		locked = false;
 	}, durMs);
+}
+
+function spawnSecondShake() {
+	body.classList.add('is-shaking');
+	setTimeout(() => body.classList.remove('is-shaking'), 360);
 }
 
 function spawnGlitchBits(count, totalMs) {

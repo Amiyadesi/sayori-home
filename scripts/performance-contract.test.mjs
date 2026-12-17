@@ -11,12 +11,12 @@ function read(relativePath) {
 	return fs.readFileSync(path.join(root, relativePath), "utf8");
 }
 
-test("visible Sayori artwork uses responsive derivatives", () => {
+test("visible Amiya artwork uses responsive derivatives", () => {
 	for (const relativePath of locales.flatMap(({ base }) => ["", "services/"].map(page => path.join("public", base, page, "index.html")))) {
 		const html = read(relativePath);
-		assert.match(html, /sayori-lineart-256\.webp\?v=20260807-perf 256w/);
-		assert.match(html, /sayori-lineart-512\.webp\?v=20260807-perf 512w/);
-		assert.match(html, /sayori-lineart\.webp 1024w/);
+		assert.match(html, /amiya-lineart-256\.webp\?v=20261217-amiya 256w/);
+		assert.match(html, /amiya-lineart-512\.webp\?v=20261217-amiya 512w/);
+		assert.match(html, /amiya-lineart-1024\.webp 1024w/);
 		assert.match(html, /width="512"\s+height="512"/);
 	}
 });
@@ -50,6 +50,6 @@ test("versioned scripts and derived images are immutable", () => {
 	assert.match(headers, /\/i18n-bootstrap\.js[\s\S]*max-age=31536000, immutable/);
 	assert.match(headers, /\/analytics\.notebook\.js[\s\S]*max-age=31536000, immutable/);
 	assert.match(headers, /\/assets\/generated\/\*[\s\S]*max-age=31536000, immutable/);
-	assert.ok(fs.statSync(path.join(root, "public/assets/generated/sayori-lineart-256.webp")).size > 0);
-	assert.ok(fs.statSync(path.join(root, "public/assets/generated/sayori-lineart-512.webp")).size > 0);
+	assert.ok(fs.statSync(path.join(root, "public/assets/generated/amiya-lineart-256.webp")).size > 0);
+	assert.ok(fs.statSync(path.join(root, "public/assets/generated/amiya-lineart-512.webp")).size > 0);
 });

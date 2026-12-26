@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AMIYA, SAY, DISCOVERIES, CARDS, ENDINGS, FILES, SYSTEM } from '../public/p34-desk-script.js';
-import { freshMemory, readMemory, serializeMemory, cookieDomain, recordEnding, addFound, readSketch, writeSketch, FLAG } from '../public/p34-desk-memory.js';
+import { SAY, DISCOVERIES, CARDS, ENDINGS, FILES, SYSTEM } from '../public/p34-desk-script.js';
+import { freshMemory, readMemory, serializeMemory, cookieDomain, recordEnding, addFound, FLAG } from '../public/p34-desk-memory.js';
 import { runCommand } from '../public/p34-desk-tty.js';
 import { cardsFor, mountDesk } from '../public/p34-desk.js';
 import { distance, firstColumn, halfYearLater, heldSpans, replay } from '../public/p34-desk-letter.js';
@@ -15,7 +15,7 @@ test('her lines never end in a full stop and the cross-world hint is exact', () 
     else if (Array.isArray(value)) value.forEach(check);
     else if (value && typeof value === 'object') Object.values(value).forEach(check);
   }
-  check(AMIYA); check(SAY); check(DISCOVERIES); check(CARDS);
+  check(SAY); check(DISCOVERIES); check(CARDS);
   assert.equal(SAY.backstage.forgiven, '哼……算了，这次就原谅你吧……下不为例');
   for (const tip of Object.values(SYSTEM.tips)) { assert.ok(tip.length <= 12, tip); assert.doesNotMatch(tip, /提示|拖|点选|按住/); }
   assert.deepEqual(SAY.enough.lines, ['所以你费劲心思玩到这里，终于就是想看到我这样吗', '你这家伙可真有意思', '既然你这么喜欢玩，那你就玩个够吧！']);
@@ -47,31 +47,6 @@ test('memory validates, round-trips and records bits without mutation', () => {
   assert.equal(cookieDomain('notsayori.org'), '');
 });
 
-test('the hairclip carries only a complete drawing and leaves desk memory readable', () => {
-  const drawing = { word: 'window', objects: [
-    { id: 'lamp', x: 16, y: 144 }, { id: 'boat', x: 244, y: 16 }, { id: 'door', x: 93, y: 71 },
-  ] };
-  const progress = 'p34_desk_v2=v2.1.64.lamp.2048.13.0';
-  globalThis.location = new URL('https://blog.sayori.org/?paper=0617');
-  globalThis.document = {};
-  try {
-    assert.equal(writeSketch(drawing), true);
-    assert.match(document.cookie, /Domain=\.sayori\.org; Secure$/);
-    const cookies = progress + '; ' + document.cookie.split(';')[0];
-    assert.deepEqual(readSketch(cookies), drawing);
-    assert.deepEqual(readMemory(cookies), readMemory(progress));
-    Object.defineProperty(document, 'cookie', { get: () => progress, set() {} });
-    assert.equal(writeSketch(drawing), false);
-  } finally { delete globalThis.location; delete globalThis.document; }
-  assert.equal(readSketch(progress), null);
-  for (const value of ['window.lamp-16-16.boat-20-20', 'foo.lamp-16-16.boat-20-20.star-90-90',
-    'door.lamp-16-16.boat-20-20.boat-60-60', 'paper.<svg>-16-16.boat-20-20.door-90-90',
-    'lamp.star-15-16.lamp-20-20.chair-90-90', 'chair.star-16-16.lamp-20-145.door-90-90',
-    'you.boat-20-20.lamp-245-50.star-90-90', 'window.lamp-16-16.boat-20-20.door-90-90.extra']) {
-    assert.equal(readSketch('p34_lamp_v1=' + value), null, value);
-  }
-});
-
 test('the unsent letter spells its reader at one width only', () => {
   assert.equal(firstColumn(FILES.letter, FILES.letterCols), FILES.letterFor);
   for (let cols = 5; cols <= 16; cols++) if (cols !== FILES.letterCols) assert.notEqual(firstColumn(FILES.letter, cols), FILES.letterFor);
@@ -79,13 +54,15 @@ test('the unsent letter spells its reader at one width only', () => {
   assert.equal(readMemory('p34_desk_v2=v2.1.1024.letter.0.0.0').error, undefined);
 });
 
-test('only the taped thing is left after half a year', () => {
-  assert.equal(halfYearLater({ tape: '', umbrella: 'wall' }), 'none');
-  assert.equal(halfYearLater({ tape: '', umbrella: 'box' }), 'gone');
-  assert.equal(halfYearLater({ tape: 'umbrella', umbrella: 'wall' }), 'wall');
-  assert.equal(halfYearLater({ tape: 'umbrella', umbrella: 'box' }), 'dry');
-  for (const tape of ['lamp', 'stool', 'box']) assert.equal(halfYearLater({ tape, umbrella: 'box' }), tape);
-  for (const result of ['none', 'gone', 'wall', 'lamp', 'stool', 'box']) assert.ok(SAY.letter.still[result]);
+test('the letter lasts only on something that is still held up', () => {
+  assert.equal(halfYearLater({ spot: null, moved: ['page'] }), 'hand');
+  const paper = { on: ['page'] }, sticky = { on: ['page', 'note'] }, desk = { on: [] };
+  assert.equal(halfYearLater({ spot: paper, moved: [] }), 'fell');
+  assert.equal(halfYearLater({ spot: paper, moved: ['page'] }), 'along');
+  assert.equal(halfYearLater({ spot: sticky, moved: ['chat', 'note'] }), 'along');
+  assert.equal(halfYearLater({ spot: desk, moved: ['page'] }), 'kept');
+  assert.equal(halfYearLater({ spot: paper, moved: ['chat'] }), 'kept');
+  for (const id of ['page', 'note', 'card', 'chat']) { assert.ok(SAY.letter.take[id]); assert.ok(SAY.letter.keptBy[id]); }
 });
 
 test('a take replays the cursor and the moments it held the lid', () => {

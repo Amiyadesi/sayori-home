@@ -15,13 +15,12 @@ export const SHARED_P34_FILES = [
   'p34-desk-dodge.js',
   'p34-desk-enough.js',
   'p34-desk-door.js',
-  'p34-desk-window.js',
   'p34-desk-letter.js',
-  'p34-sea.svg',
-  'p34-lamp.svg',
-  'assets/generated/amiya-peek-512.webp',
-  'assets/generated/watch-256.webp',
-  'assets/generated/lift-256.webp',
+  'p34-desk-her.js',
+  'assets/p34/her-sulk.webp',
+  'assets/p34/her-caught.webp',
+  'assets/p34/her-soft.webp',
+  'assets/p34/her-mad.webp',
   'p34-desk-depth.js',
   'p34-desk-tty.js',
   'p34-desk-fx.js',
@@ -56,7 +55,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const blog = path.resolve(process.argv[2] || path.join(home, '../../sayori-blog/public'));
   if (!fs.existsSync(path.join(blog, 'paper-blog.js'))) throw new Error('Expected sayori-blog/public');
 
-  fs.mkdirSync(path.join(blog, 'assets/generated'), { recursive: true });
   for (const file of SHARED_P34_FILES) {
     fs.copyFileSync(path.join(home, file), path.join(blog, file));
     console.log(file);

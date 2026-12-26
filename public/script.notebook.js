@@ -240,22 +240,8 @@ try {
 setPeriod(periods.includes(period) ? period : 'auto');
 initDate();
 runWhenIdle(initWeather, 1800);
+window.addEventListener('p34:normal-return', initWeather);
 loadHomeData().finally(() => {
-	// Project 34 assigns its six lines by the original entry order.
-	const games = document.querySelector('.entries a[href="https://game.sayori.org/"]');
-	if (games && urlParams.get('paper') === '0617') {
-		const showGames = show => {
-			if (show) servicesOpen.before(games);
-			else games.remove();
-			document.querySelectorAll('.entries .entry-num').forEach((num, i) => {
-				num.textContent = String(i + 1).padStart(2, '0');
-			});
-		};
-		showGames(false);
-		window.addEventListener('p34:normal-return', () => showGames(true));
-		window.addEventListener('p34:entry-error', () => showGames(true));
-		window.addEventListener('popstate', () => showGames(new URLSearchParams(location.search).get('paper') !== '0617'));
-	}
 	window.SayoriI18n?.ready?.();
 	initDreamInteractions();
 	initSideNotes();
@@ -2391,7 +2377,7 @@ function initDate() {
 }
 
 async function initWeather() {
-	if (!weatherDisplay || urlParams.get('paper') === '0617') return;
+	if (!weatherDisplay || new URLSearchParams(location.search).get('paper') === '0617') return;
 	try {
 		const lang = PATH_LANG.split('-')[0];
 		const res = await fetch(`https://wttr.in/?format=%c%t&lang=${lang}&A&m`, {

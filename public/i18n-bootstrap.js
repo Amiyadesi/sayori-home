@@ -116,25 +116,23 @@
 	document.documentElement.lang = language === "zh-Hans" ? "zh-CN" : language;
 	document.documentElement.dataset.sayoriCurrentLanguage = language;
 	try {
-		if (new URLSearchParams(search).get("paper") !== "0617") {
-			// The desk keeps the same colour from page to page. The home page may have a period picked on Amiya's watch.
-			let period = "";
-			try { period = sessionStorage.getItem("amiya-tod") || ""; } catch {}
-			const hour = new Date().getHours();
-			document.documentElement.dataset.tod = period || (hour < 5 ? "late" : hour < 10 ? "morning" : hour < 16 ? "day" : hour < 19 ? "dusk" : "night");
-			// Moving between pages of this site turns the sheet on the desk instead of blinking to a new page.
-			const travel = document.createElement("style");
-			travel.textContent = "@view-transition{navigation:auto}.notebook-page,.letter-paper,.social-paper{view-transition-name:sheet}html::view-transition-old(root),html::view-transition-new(root){animation-duration:180ms}html::view-transition-group(sheet){animation-duration:260ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}html::view-transition-old(sheet),html::view-transition-new(sheet){height:100%;object-fit:cover;object-position:top}@media(prefers-reduced-motion:reduce){html::view-transition-group(*),html::view-transition-old(*),html::view-transition-new(*){animation:none!important}}";
-			document.head.append(travel);
-			if (HTMLScriptElement.supports?.("speculationrules")) {
-				const ahead = document.createElement("script");
-				ahead.type = "speculationrules";
-				ahead.textContent = JSON.stringify({ prefetch: [{
-					where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/*\\?*" } }, { not: { href_matches: "/api/*" } }] },
-					eagerness: "moderate",
-				}] });
-				document.head.append(ahead);
-			}
+		// The desk keeps the same colour from page to page. The home page may have a period picked on Amiya's watch.
+		let period = "";
+		try { period = sessionStorage.getItem("amiya-tod") || ""; } catch {}
+		const hour = new Date().getHours();
+		document.documentElement.dataset.tod = period || (hour < 5 ? "late" : hour < 10 ? "morning" : hour < 16 ? "day" : hour < 19 ? "dusk" : "night");
+		// Moving between pages of this site turns the sheet on the desk instead of blinking to a new page.
+		const travel = document.createElement("style");
+		travel.textContent = "@view-transition{navigation:auto}.notebook-page,.letter-paper,.social-paper{view-transition-name:sheet}html::view-transition-old(root),html::view-transition-new(root){animation-duration:180ms}html::view-transition-group(sheet){animation-duration:260ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}html::view-transition-old(sheet),html::view-transition-new(sheet){height:100%;object-fit:cover;object-position:top}@media(prefers-reduced-motion:reduce){html::view-transition-group(*),html::view-transition-old(*),html::view-transition-new(*){animation:none!important}}";
+		document.head.append(travel);
+		if (new URLSearchParams(search).get("paper") !== "0617" && HTMLScriptElement.supports?.("speculationrules")) {
+			const ahead = document.createElement("script");
+			ahead.type = "speculationrules";
+			ahead.textContent = JSON.stringify({ prefetch: [{
+				where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/*\\?*" } }, { not: { href_matches: "/api/*" } }] },
+				eagerness: "moderate",
+			}] });
+			document.head.append(ahead);
 		}
 		if (new URLSearchParams(search).get("paper") !== "0617" && document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).searchParams.get('paper') === '0617') {
 			const content = document.createElement('link');

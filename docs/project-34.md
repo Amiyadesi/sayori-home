@@ -1,11 +1,36 @@
-## Project 34：她的桌面
+# Project 34：她的桌面
 
-从 `https://sayori.org/?paper=0617` 或主页纸角进入；博客同样支持 `?paper=0617`。真实页面会渐渐活过来，聊天、拖字、拆螺丝和打砖块都可用鼠标、键盘或触屏操作。按 `` ` `` 或点 `>_` 打开终端。结局和跨世界暗号保存在 `p34_desk_v1` Cookie；普通浏览不会写入。
+翻开主页纸角，或在主页、博客网址后加 `?paper=0617`。等聊天窗出现，点 Amiya 身旁的「发卡里的海」。也可以直接回话，跳过这段，不影响后面的 11 个结局和 30 项发现。终端在「开始 → tty.17」，快捷键是反引号。
 
-共享真源为 `public/p34-desk*.js` 与 `p34-desk.css`；台词在 `p34-desk-script.js`。旧 3D 文件暂时保留，不参与新入口。
+## 从发卡到留一盏灯
+
+1. 先试一次「放船」。搁浅后拨表，只有船回到原处，Amiya 还记得它撞在哪儿。上下拖动右窗，把两条白线接上，再放船。也能点 ↑、↓ 或聚焦右窗用方向键。
+2. 收好纸条，回到聊天。第一次来可以选「好」，把「不」拖出气泡，看到维护窗后选「那我等等」并停手。纸条会留在 `.drafts/` 里。
+3. 维护结束后先别开游戏。约 25 秒后门会出现，不追它，它就会走过来。送抵灯塔的那只船在台灯下。
+4. 选一个词发送，点选或拖入三件东西。再从同一浏览器进入任一站，点「上次的画」看原来的构图；「去放船」可以重新玩。
+
+## 第一个玩家
+
+维护结束后，点 `.drafts/` 里的 `unsent.txt`（门出现以后也可以）。
+
+1. 拖信纸右边的 ⇔。每行 9 个字时，第一列连成「给六月十七的你」。
+2. 信箱盖一松手就关。点「录 7 秒」，录一段按住盖子的光标；回放条变粉的时候，把信拖进信箱或直接点信。
+3. 去「今天」开信箱，信已经泡烂。回 06/17，把伞拖到信箱上，再点一下伞贴胶带，然后去今天开信箱。只有贴住的那一样能留半年，贴错了她也有话说。
+4. 访客记录里那七秒就是第 2 步录的那段，不存盘，也不上传。
+
+信的正文在 `FILES.letter`。改字以后，每 `letterCols` 个字的第一个字仍要连成 `letterFor`，测试会检查。整条路线的台词都标着「暂定」。
+
+## 存档与同步
+
+- `p34_desk_v2` 记录进度，兼读 `p34_desk_v1`。另一个 Cookie `p34_lamp_v1` 只在放好第三件东西后更新，保留最近一幅的主题、三个物件编号和坐标，不保存图片或聊天内容。有效期 180 天，线上两站共用 `.sayori.org`。本机联调要使用同一主机名，不要混用 `localhost` 和 `127.0.0.1`。
+- 在主页仓库改 `public/p34-desk*.js`、`p34-desk.css` 和 `p34-{sea,lamp}.svg`。对白在 `p34-desk-script.js`，发卡里的 `AMIYA` 和聊天里的 `SAY` 分开。同步脚本也会带上 Amiya 的三张 WebP。旧 3D 文件不参与当前入口。
+
+在已生成主页内容数据的 `sayori-home` 目录执行。启动后打开 `http://127.0.0.1:8980/?paper=0617`。
 
 ```powershell
-python -m http.server 8980 --bind 127.0.0.1 --directory public
 node scripts/sync-p34-space.mjs ../sayori-blog/public
-npm test
+node --test scripts/p34-desk.test.mjs scripts/p34-entry.test.mjs scripts/p34-space.test.mjs scripts/paper-trace.test.mjs ../sayori-blog/tests/paper-blog.test.ts
+python -m http.server 8980 --bind 127.0.0.1 --directory public
 ```
+
+发布时先更新博客的 `main`，再发主页。主页的部署检查会从博客 `main` 取共享文件逐字节比对，包括三张插画。

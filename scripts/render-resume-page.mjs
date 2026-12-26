@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { RESUME_LOCALES } from "./resume-content.mjs";
 
 const template = fs.readFileSync(new URL("./resume-page.html", import.meta.url), "utf8");
-export const RESUME_ASSET_VERSION = "20261227-exit";
+export const RESUME_ASSET_VERSION = "20261227-letter";
 const ORIGIN = "https://sayori.org";
 const TONES = { whoami: "pink", awards: "mint", works: "yellow", skills: "violet", jams: "violet", contact: "blue", options: "violet" };
 const FILES = { whoami: "whoami.txt", awards: "awards.exe", works: "works/", skills: "skills.tree", jams: "jams.log", contact: "contact.lnk", options: "options.cfg" };

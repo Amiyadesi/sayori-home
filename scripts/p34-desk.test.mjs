@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAY, DISCOVERIES, CARDS, ENDINGS, SYSTEM } from '../public/p34-desk-script.js';
-import { freshMemory, readMemory, serializeMemory, cookieDomain, recordEnding, addFound, FLAG } from '../public/p34-desk-memory.js';
+import { AMIYA, SAY, DISCOVERIES, CARDS, ENDINGS, FILES, SYSTEM } from '../public/p34-desk-script.js';
+import { freshMemory, readMemory, serializeMemory, cookieDomain, recordEnding, addFound, readSketch, writeSketch, FLAG } from '../public/p34-desk-memory.js';
 import { runCommand } from '../public/p34-desk-tty.js';
 import { cardsFor, mountDesk } from '../public/p34-desk.js';
+import { distance, firstColumn, halfYearLater, heldSpans, replay } from '../public/p34-desk-letter.js';
 import { hintTier, parseRun } from '../public/p34-desk-shell.js';
 import { strutAngle } from '../public/p34-desk-backstage.js';
 import { beamHit, bubblePosition, distanceToRect } from '../public/p34-desk-dodge.js';
@@ -14,13 +15,13 @@ test('her lines never end in a full stop and the cross-world hint is exact', () 
     else if (Array.isArray(value)) value.forEach(check);
     else if (value && typeof value === 'object') Object.values(value).forEach(check);
   }
-  check(SAY); check(DISCOVERIES); check(CARDS);
+  check(AMIYA); check(SAY); check(DISCOVERIES); check(CARDS);
   assert.equal(SAY.backstage.forgiven, '哼……算了，这次就原谅你吧……下不为例');
   assert.equal(SYSTEM.tips.tap, '提示：慢慢点铜圈两下，然后别动。');
   assert.deepEqual(SAY.enough.lines, ['所以你费劲心思玩到这里，终于就是想看到我这样吗', '你这家伙可真有意思', '既然你这么喜欢玩，那你就玩个够吧！']);
   assert.equal(SAY.talk.chimes, '去那边那个空旷庭院时，照这个顺序敲右边的铜风铃：3 - 1 - 5 - 2');
   assert.equal(new Set(DISCOVERIES.map(item => item.id)).size, 30);
-  assert.equal(new Set(Object.keys(ENDINGS)).size, 10);
+  assert.equal(new Set(Object.keys(ENDINGS)).size, 11);
   for (const card of CARDS) assert.ok(SAY.talk.cards[card.id]);
 });
 
@@ -37,13 +38,63 @@ test('memory validates, round-trips and records bits without mutation', () => {
   assert.equal(recordEnding(fresh, 'retort', 0).grudge, 1);
   assert.equal(recordEnding(fresh, 'enough', 0).grudge, 1);
   assert.equal(addFound(fresh, 8).found, 8); assert.equal(fresh.found, 0);
-  for (const value of ['%zz', 'v2.1.8.seen.0', 'v2.-1.0..0.0.0', 'v2.1.0.seen.0.0.0', 'v2.1.1024..0.0.0', 'v2.1.0..0.1073741824.0', 'v2.1.0..4096.0.0', 'v2.1.0..0.0.2']) {
+  for (const value of ['%zz', 'v2.1.8.seen.0', 'v2.-1.0..0.0.0', 'v2.1.0.seen.0.0.0', 'v2.1.2048..0.0.0', 'v2.1.0..0.1073741824.0', 'v2.1.0..4096.0.0', 'v2.1.0..0.0.2']) {
     const result = readMemory(`p34_desk_v2=${value}`); assert.ok(result.error); assert.deepEqual(result.memory, freshMemory());
   }
   assert.ok(readMemory('p34_desk_v2=broken; p34_desk_v1=v1.1.8.seen.0').error);
   assert.equal(cookieDomain('sayori.org'), '.sayori.org');
   assert.equal(cookieDomain('blog.sayori.org'), '.sayori.org');
   assert.equal(cookieDomain('notsayori.org'), '');
+});
+
+test('the hairclip carries only a complete drawing and leaves desk memory readable', () => {
+  const drawing = { word: 'window', objects: [
+    { id: 'lamp', x: 16, y: 144 }, { id: 'boat', x: 244, y: 16 }, { id: 'door', x: 93, y: 71 },
+  ] };
+  const progress = 'p34_desk_v2=v2.1.64.lamp.2048.13.0';
+  globalThis.location = new URL('https://blog.sayori.org/?paper=0617');
+  globalThis.document = {};
+  try {
+    assert.equal(writeSketch(drawing), true);
+    assert.match(document.cookie, /Domain=\.sayori\.org; Secure$/);
+    const cookies = progress + '; ' + document.cookie.split(';')[0];
+    assert.deepEqual(readSketch(cookies), drawing);
+    assert.deepEqual(readMemory(cookies), readMemory(progress));
+    Object.defineProperty(document, 'cookie', { get: () => progress, set() {} });
+    assert.equal(writeSketch(drawing), false);
+  } finally { delete globalThis.location; delete globalThis.document; }
+  assert.equal(readSketch(progress), null);
+  for (const value of ['window.lamp-16-16.boat-20-20', 'foo.lamp-16-16.boat-20-20.star-90-90',
+    'door.lamp-16-16.boat-20-20.boat-60-60', 'paper.<svg>-16-16.boat-20-20.door-90-90',
+    'lamp.star-15-16.lamp-20-20.chair-90-90', 'chair.star-16-16.lamp-20-145.door-90-90',
+    'you.boat-20-20.lamp-245-50.star-90-90', 'window.lamp-16-16.boat-20-20.door-90-90.extra']) {
+    assert.equal(readSketch('p34_lamp_v1=' + value), null, value);
+  }
+});
+
+test('the unsent letter spells its reader at one width only', () => {
+  assert.equal(firstColumn(FILES.letter, FILES.letterCols), FILES.letterFor);
+  for (let cols = 5; cols <= 16; cols++) if (cols !== FILES.letterCols) assert.notEqual(firstColumn(FILES.letter, cols), FILES.letterFor);
+  assert.equal(recordEnding({ ...freshMemory(), grudge: 1 }, 'letter', 0).endings, 1024);
+  assert.equal(readMemory('p34_desk_v2=v2.1.1024.letter.0.0.0').error, undefined);
+});
+
+test('only the taped thing is left after half a year', () => {
+  assert.equal(halfYearLater({ tape: '', umbrella: 'wall' }), 'none');
+  assert.equal(halfYearLater({ tape: '', umbrella: 'box' }), 'gone');
+  assert.equal(halfYearLater({ tape: 'umbrella', umbrella: 'wall' }), 'wall');
+  assert.equal(halfYearLater({ tape: 'umbrella', umbrella: 'box' }), 'dry');
+  for (const tape of ['lamp', 'stool', 'box']) assert.equal(halfYearLater({ tape, umbrella: 'box' }), tape);
+  for (const result of ['none', 'gone', 'wall', 'lamp', 'stool', 'box']) assert.ok(SAY.letter.still[result]);
+});
+
+test('a take replays the cursor and the moments it held the lid', () => {
+  const take = [{ t: 0, x: 0, y: 0, hold: false }, { t: 1000, x: .5, y: 0, hold: true }, { t: 3500, x: .5, y: .5, hold: true }, { t: 7000, x: 1, y: .5, hold: false }];
+  assert.deepEqual(replay(take, 500), { x: .25, y: 0, hold: false });
+  assert.equal(replay(take, 2000).hold, true);
+  assert.equal(replay(take, 9000).x, 1);
+  assert.deepEqual(heldSpans(take), [[14.3, 50]]);
+  assert.ok(Math.abs(distance(take) - 1.29) < .001);
 });
 
 test('terminal commands respect phase and keep secrets virtual', () => {

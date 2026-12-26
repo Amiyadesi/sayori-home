@@ -129,11 +129,11 @@ test('local sketches validate version, time, count and normalized geometry at th
   assert.equal(readSketches(JSON.stringify([{ ...entry, at: 1e30 }])).length, 0);
 });
 
-test('Home and Blog ship the exact same shared 3D space and light implementation', () => {
+test('Home and Blog ship identical Project 34 scripts, styles and illustrations', t => {
+  const sibling = new URL('../../sayori-blog/public/', import.meta.url);
+  if (!process.env.P34_BLOG_PUBLIC && !fs.existsSync(sibling)) return t.skip('Blog checkout not present');
   for (const file of SHARED_P34_FILES) {
-    const blog = process.env.P34_BLOG_PUBLIC ? `${process.env.P34_BLOG_PUBLIC}/${file}` : new URL(`../../sayori-blog/public/${file}`, import.meta.url);
-    if (process.env.P34_BLOG_PUBLIC || fs.existsSync(blog)) {
-      assert.equal(fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8'), fs.readFileSync(blog, 'utf8'), file);
-    }
+    const blog = process.env.P34_BLOG_PUBLIC ? `${process.env.P34_BLOG_PUBLIC}/${file}` : new URL(file, sibling);
+    assert.deepEqual(fs.readFileSync(new URL(`../public/${file}`, import.meta.url)), fs.readFileSync(blog), file);
   }
 });

@@ -1,4 +1,5 @@
 import { RESUME_LOCALES as locales } from "./resume-content.mjs";
+import { onRequest } from "../functions/_middleware.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -151,4 +152,28 @@ function read(relativePath) {
 }
 test("unknown URLs have a noindex 404 document instead of the Pages SPA fallback", () => {
 	assert.match(read("public/404.html"), /name="robots" content="noindex"/);
+});
+
+test("direct requests for the error document keep its body and return 404 with or without a locale cookie", async () => {
+	const html = read("public/404.html");
+	for (const cookie of ["", "sayori_locale=en"]) {
+		const response = await onRequest({
+			request: new Request("https://sayori.org/404?source=test", { headers: { cookie } }),
+			next: () => new Response(html, { headers: { "content-type": "text/html" } }),
+		});
+		assert.equal(response.status, 404);
+		assert.equal(response.headers.get("content-type"), "text/html");
+		assert.equal(response.headers.has("set-cookie"), !cookie);
+		assert.equal(await response.text(), html);
+	}
+});
+
+test("error page normalization preserves redirects, upstream errors and unrelated pages", async () => {
+	for (const [path, status] of [["/404.html", 308], ["/404/", 308], ["/404", 503], ["/missing", 404], ["/en/?q=404", 200]]) {
+		const response = await onRequest({
+			request: new Request("https://sayori.org" + path),
+			next: () => new Response(null, { status }),
+		});
+		assert.equal(response.status, status, path);
+	}
 });

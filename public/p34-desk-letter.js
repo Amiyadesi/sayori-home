@@ -86,7 +86,7 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
   const goal = (key, hint) => {
     for (const id of ['letterRead', 'letterPost', 'letterGuard']) shell.hints.clear(id);
     shell.setGoal(key);
-    if (hint) shell.hints.arm(key, { ...hint, tip: SYSTEM.tips[key], t: [16000, 34000, 60000] });
+    if (hint) shell.hints.arm(key, { ...hint, tip: SYSTEM.tips[key], t: [25000, 50000, 85000] });
   };
 
   // ---------- 1. The sheet: the window's width decides where every line breaks ----------

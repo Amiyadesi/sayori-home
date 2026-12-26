@@ -119,6 +119,12 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
           void speak(SAY.pull.taped);
         }
       }
+      // Deleting a word is also a way to get rid of it.
+      life.listen(window, 'keydown', event => {
+        if (phase !== 'pull' || !['Backspace', 'Delete'].includes(event.key) || event.target.matches?.('input, textarea')) return;
+        const loose = [...ui.log.querySelectorAll('.p34-glyph')].at(-1);
+        if (loose && !loose.disabled) onGlyph(loose, loose.closest('.p34-bubble'));
+      });
       shell.hints.arm('pull', { glow: () => ui.log.querySelectorAll('.p34-glyph'), line: SAY.pull.hint, tip: SYSTEM.tips.pull });
     });
   }
@@ -688,6 +694,9 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     if (action === 'chimes') { void speak(SAY.chimesTyped).then(showChimes); return true; }
     if (action === 'tty') { toggleTTY(); return true; }
     if (action === 'complaints') { shell.complaintLog(); return true; }
+    if (action === 'drafts' && phase === 'pull') { void speak(SAY.pull.backdoor).then(openFolder); return true; }
+    if (action === 'letter' && folder && ['crossroads', 'door'].includes(phase)) { startLetter(); return true; }
+    if (action === 'locked' && folder && shell.count() < 20) { fx.shake(folder); void speak(pool(SAY.folder.locked)); return true; }
     if (action === 'drafts' && folder) { if (!folder.isConnected) root.append(folder); ui.focus(folder); return true; }
     if (action === 'brick' && folder && !lock && ['crossroads', 'runner'].includes(phase)) {
       runner?.remove(); void speak(SAY.runner.launched).then(startGame); return true;

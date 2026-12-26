@@ -17,7 +17,7 @@ test('her lines never end in a full stop and the cross-world hint is exact', () 
   }
   check(AMIYA); check(SAY); check(DISCOVERIES); check(CARDS);
   assert.equal(SAY.backstage.forgiven, '哼……算了，这次就原谅你吧……下不为例');
-  assert.equal(SYSTEM.tips.tap, '提示：慢慢点铜圈两下，然后别动。');
+  for (const tip of Object.values(SYSTEM.tips)) { assert.ok(tip.length <= 12, tip); assert.doesNotMatch(tip, /提示|拖|点选|按住/); }
   assert.deepEqual(SAY.enough.lines, ['所以你费劲心思玩到这里，终于就是想看到我这样吗', '你这家伙可真有意思', '既然你这么喜欢玩，那你就玩个够吧！']);
   assert.equal(SAY.talk.chimes, '去那边那个空旷庭院时，照这个顺序敲右边的铜风铃：3 - 1 - 5 - 2');
   assert.equal(new Set(DISCOVERIES.map(item => item.id)).size, 30);
@@ -128,8 +128,8 @@ test('terminal commands respect phase and keep secrets virtual', () => {
 });
 
 test('hint tiers advance in order by time or failure count', () => {
-  assert.equal(hintTier(0, 0), 0); assert.equal(hintTier(10000, 0), 1); assert.equal(hintTier(20000, 0), 2); assert.equal(hintTier(32000, 0), 3);
-  assert.equal(hintTier(0, 2), 1); assert.equal(hintTier(0, 4), 2); assert.equal(hintTier(0, 6), 3);
+  assert.equal(hintTier(0, 0), 0); assert.equal(hintTier(20000, 0), 1); assert.equal(hintTier(45000, 0), 2); assert.equal(hintTier(80000, 0), 3);
+  assert.equal(hintTier(0, 3), 1); assert.equal(hintTier(0, 6), 2); assert.equal(hintTier(0, 9), 3);
   assert.equal(hintTier(0, 6, [10000, 20000, 32000], [2, 8, 6]), 1);
 });
 
@@ -143,6 +143,9 @@ test('run dialog recognises supported commands only', () => {
   assert.equal(parseRun(' 0617-still '), 'still');
   assert.equal(parseRun('3 - 1 - 5 - 2'), 'chimes');
   assert.equal(parseRun('brick.exe'), 'brick');
+  for (const path of ['.drafts', '.drafts/', '~/.drafts', 'cd .drafts', 'open ~/.drafts/', 'Drafts']) assert.equal(parseRun(path), 'drafts', path);
+  assert.equal(parseRun('.drafts/unsent.txt'), 'letter');
+  assert.equal(parseRun('do_not_open/'), 'locked');
   assert.equal(parseRun('toString'), '');
 });
 

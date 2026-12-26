@@ -1,11 +1,23 @@
+@view-transition {
+	navigation: auto;
+}
+
+.sponsor-sheet {
+	view-transition-name: sheet;
+}
+
+:is([data-tod="night"], [data-tod="late"]) .sponsor-back {
+	color: #edf1f8;
+}
+
 body.sponsor-page {
 	min-height: 100vh;
 	padding: clamp(1rem, 4vw, 4rem) clamp(1rem, 5vw, 5rem);
 	background:
-		radial-gradient(circle at 15% 8%, rgba(255, 255, 255, 0.58), transparent 30%),
-		radial-gradient(circle at 88% 90%, rgba(255, 183, 197, 0.26), transparent 34%),
-		repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.12) 3px 4px),
-		linear-gradient(145deg, #b9dfec 0%, var(--desk) 48%, #91c7dc 100%);
+		radial-gradient(circle at 18% 12%, var(--glow, rgba(255,255,255,0.3)), transparent 46%),
+		linear-gradient(rgba(255,255,255,0.13) 1px, transparent 1px) 0 0 / 26px 26px,
+		linear-gradient(90deg, rgba(255,255,255,0.13) 1px, transparent 1px) 0 0 / 26px 26px,
+		var(--desk);
 }
 
 .sponsor-shell {

@@ -256,7 +256,7 @@
 		}
 		updateFootLink();
 		if (altered) {
-			const {initPaperMaterial} = await import('/paper-material.js?v=20261228-letter');
+			const {initPaperMaterial} = await import('/paper-material.js?v=20261227-amber');
 			initPaperMaterial();
 		}
 		window.SayoriI18n?.ready?.();

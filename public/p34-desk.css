@@ -353,7 +353,7 @@ html[data-tod=night] #p34-desk .p34-keep-empty svg *, html[data-tod=late] #p34-d
 #p34-folder .p34-file-v18::before { color: #aaa; }
 #p34-folder .p34-file-v18 { text-decoration: underline dashed #999; text-underline-offset: 4px; }
 #p34-desk .p34-seen-through { background: #c9c9c955; } #p34-desk .p34-seen-through > * { opacity: .35; }
-#p34-desk .p34-door[data-pinned] { cursor: pointer; animation: none; outline: 3px solid #111; outline-offset: 2px; }
+#p34-desk .p34-door[data-pinned] { pointer-events: auto; cursor: pointer; animation: none; outline: 3px solid #111; outline-offset: 2px; }
 #p34-desk .p34-door[data-pinned=amber] { outline-color: #ffb300; box-shadow: 0 0 0 9px #ffb30066; }
 #p34-desk .p34-door[data-pinned=ring]::before { content: ''; position: absolute; left: 2px; top: 46%; width: 16px; height: 16px; border: 4px solid #d98a4e; border-top-color: transparent; border-radius: 50%; }
 #p34-desk .p34-door[data-pinned=tape]::before { content: ''; position: absolute; left: -14px; top: 12px; width: 52px; height: 15px; rotate: -10deg; background: #ffb300; }

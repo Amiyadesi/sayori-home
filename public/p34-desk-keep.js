@@ -1,5 +1,5 @@
-import { SAY, KEEPSAKES, SYSTEM } from './p34-desk-script.js?v=20261227-stays';
-import { ENDING_BITS } from './p34-desk-memory.js?v=20261227-stays';
+import { SAY, KEEPSAKES, SYSTEM } from './p34-desk-script.js?v=20261227-desk';
+import { ENDING_BITS } from './p34-desk-memory.js?v=20261227-desk';
 
 export const KEEP_IDS = Object.values(KEEPSAKES);
 export const V18_AT = 4;
@@ -43,19 +43,20 @@ export function createShelf({ root, life, reduced, ui, shell, fx, speak, pool, g
   function chat(lines) { const now = performance.now(); if (now - said < 2500) return; said = now; void speak(lines); }
   function carry(id, cell) {
     let from = null, moved = false;
-    life.listen(cell, 'pointerdown', event => { if (from || event.pointerType === 'mouse' && event.button !== 0) return; release(); from = { id: event.pointerId, x: event.clientX, y: event.clientY }; moved = false; cell.setPointerCapture(event.pointerId); });
+    life.listen(cell, 'pointerdown', event => { if (from || event.pointerType === 'mouse' && event.button !== 0) return; from = { id: event.pointerId, x: event.clientX, y: event.clientY }; moved = false; cell.setPointerCapture(event.pointerId); });
     life.listen(cell, 'pointermove', event => {
       if (from?.id !== event.pointerId) return;
       const x = event.clientX - from.x, y = event.clientY - from.y;
       if (!moved && Math.hypot(x, y) < (event.pointerType === 'touch' ? 12 : 6)) return;
+      if (!moved) release();
       moved = true; cell.classList.add('p34-keep-carried'); cell.style.translate = `${x}px ${y}px`;
     });
     const home = () => { from = null; cell.classList.remove('p34-keep-carried'); cell.style.translate = ''; };
-    life.listen(cell, 'pointerup', event => { if (from?.id !== event.pointerId) return; const drop = moved; home(); if (drop && !inside(shelf.getBoundingClientRect(), event.clientX, event.clientY)) use(id, event.clientX, event.clientY); });
+    life.listen(cell, 'pointerup', event => { if (from?.id !== event.pointerId) return; const drop = moved; home(); if (drop) use(id, event.clientX, event.clientY, inside(shelf.getBoundingClientRect(), event.clientX, event.clientY)); });
     life.listen(cell, 'lostpointercapture', event => { if (from?.id === event.pointerId) home(); });
     life.listen(cell, 'click', event => { if (moved && event.detail) { moved = false; return; } hold(id); });
   }
-  // Without dragging: pick it up, then confirm on whatever has the focus, or tap the place.
+  // Without dragging: pick it up, then confirm on whatever has the focus, or tap the place. That tap must not also press what is there.
   function hold(id) {
     if (holding === id) return release();
     release(); holding = id; cells.get(id).classList.add('p34-keep-held'); fx.tone(440, .05, 'triangle'); root.classList.add('p34-holding');
@@ -69,15 +70,17 @@ export function createShelf({ root, life, reduced, ui, shell, fx, speak, pool, g
     if (event.key !== 'Enter' && event.key !== ' ' || !root.contains(el) || el.closest('.p34-shelf')) return;
     event.preventDefault(); event.stopImmediatePropagation(); const r = el.getBoundingClientRect(), id = holding; release(); use(id, r.left + r.width / 2, r.top + r.height / 2);
   }, { capture: true });
+  let swallow = false;
   life.listen(root, 'pointerdown', event => {
+    swallow = false;
     if (!holding || event.target.closest('.p34-shelf, .p34-taskbar')) return;
-    event.preventDefault(); event.stopImmediatePropagation(); const id = holding; release(); use(id, event.clientX, event.clientY);
+    event.preventDefault(); event.stopImmediatePropagation(); const id = holding; release(); swallow = true; use(id, event.clientX, event.clientY);
   }, { capture: true });
-  life.listen(root, 'click', event => { if (performance.now() - tapped < 350 && !event.target.closest('.p34-shelf, .p34-taskbar')) { event.preventDefault(); event.stopImmediatePropagation(); } }, { capture: true });
-  let tapped = -Infinity;
-  function use(id, x, y) {
-    tapped = performance.now();
+  life.listen(root, 'click', event => { if (!swallow) return; swallow = false; event.preventDefault(); event.stopImmediatePropagation(); }, { capture: true });
+  // Over the shelf it may just be going back, so a miss there is silent.
+  function use(id, x, y, quiet = false) {
     if (onUse(id, x, y)) { fx.tone(620, .08, 'triangle'); return true; }
+    if (quiet) return false;
     fx.tone(180, .06, 'square'); if (!reduced) fx.shake(cells.get(id)); chat(SAY.use.nothing[id]); return false;
   }
 

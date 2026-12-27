@@ -256,7 +256,7 @@
 		}
 		updateFootLink();
 		if (altered) {
-			const {initPaperMaterial} = await import('/paper-material.js?v=20261227-stays');
+			const {initPaperMaterial} = await import('/paper-material.js?v=20261227-desk');
 			initPaperMaterial();
 		}
 		window.SayoriI18n?.ready?.();

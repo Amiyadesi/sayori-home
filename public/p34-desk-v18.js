@@ -1,5 +1,5 @@
-import { SAY, CHIPS, FILES, SYSTEM, KEEPSAKES } from './p34-desk-script.js?v=20261227-stays';
-import { keepIcon } from './p34-desk-keep.js?v=20261227-stays';
+import { SAY, CHIPS, FILES, SYSTEM, KEEPSAKES } from './p34-desk-script.js?v=20261227-desk';
+import { keepIcon } from './p34-desk-keep.js?v=20261227-desk';
 
 // One board on every screen. Only the save file uses fractions.
 const W = 560, H = 360, B = 24, R = 6, LIMIT = 14, TOP = H * .72 - B;

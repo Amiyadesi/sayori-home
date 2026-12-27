@@ -1,4 +1,4 @@
-import { SAY, CHIPS, FILES, SYSTEM } from './p34-desk-script.js?v=20261227-stays';
+import { SAY, CHIPS, FILES, SYSTEM } from './p34-desk-script.js?v=20261227-desk';
 
 // 06/17 still counts for GRACE ms after the date is let go.
 const TAKE = 7000, GRACE = 250, WORDS = SYSTEM.letter;
@@ -184,7 +184,7 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
         item.holds.classList.toggle('p34-loose', away && past); item.holds.classList.toggle('p34-fallen', away && !past);
         item.grip.hidden = stage === 'kept' && !away;
       }
-      day.setAttribute('aria-pressed', past); day.disabled = stage === 'kept'; day.classList.toggle('p34-day-iced', iced); mail.dataset.own = own;
+      day.setAttribute('aria-pressed', past); day.disabled = !solving(); day.classList.toggle('p34-day-iced', iced); mail.dataset.own = own;
       follow();
     }
     // The page moves when something is taken off it, and the handles move with it.
@@ -201,8 +201,10 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
     }
 
     // ---------- holding the date ----------
+    const solving = () => stage === 'post' || stage === 'guard';
+    function thawDate() { iced = false; changed(); }
     function hold(on) {
-      if (held === on || !alive()) return;
+      if (held === on || !alive() || (on && !solving())) return;
       held = on; if (on && ghostHeld) once('both', SAY.letter.both);
       changed();
       if (!on && !taking) offerRecorder();
@@ -216,8 +218,8 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
     }
     life.listen(day, 'pointerdown', event => { if (event.pointerType === 'mouse' && event.button !== 0) return; day.setPointerCapture(event.pointerId); hold(true); });
     life.listen(day, 'lostpointercapture', () => hold(false));
-    life.listen(day, 'click', () => { if (iced) { iced = false; changed(); } });
-    life.listen(day, 'keydown', event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); if (!event.repeat) { const r = day.getBoundingClientRect(); at = px(r.left + r.width / 2, r.top + r.height / 2); hold(true); } } });
+    life.listen(day, 'click', () => { if (iced) thawDate(); });
+    life.listen(day, 'keydown', event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); if (!event.repeat) { if (iced) return thawDate(); const r = day.getBoundingClientRect(); at = px(r.left + r.width / 2, r.top + r.height / 2); hold(true); } } });
     life.listen(day, 'keyup', event => { if (event.key === ' ' || event.key === 'Enter') hold(false); });
     life.listen(day, 'blur', () => hold(false));
     life.listen(day, 'contextmenu', event => event.preventDefault());
@@ -225,7 +227,7 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
 
     // Coming back to today shows what half a year did.
     function judge() {
-      if (!spot || stage === 'kept' || stage === 'done') return;
+      if (!spot || !solving()) return;
       const result = outcome(), key = `${result}:${moved().join()}`;
       render();
       if (result === 'kept') return kept();
@@ -244,7 +246,7 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
     const ghost = document.createElement('div'); ghost.className = 'p34-ghost'; ghost.hidden = true; ghost.innerHTML = `${ARROW}<span></span>`; ghost.querySelector('span').textContent = WORDS.ghost; root.append(ghost); restores.push(() => ghost.remove());
     let monitor = null, record, loop;
     function offerRecorder() {
-      if (monitor?.isConnected || stage === 'kept' || !alive()) return;
+      if (monitor?.isConnected || !solving() || !alive()) return;
       monitor = ui.windowBox('p34-monitor', WORDS.monitor); monitor.querySelector('.p34-content').innerHTML = '<button type="button" class="p34-action p34-record"></button><div class="p34-loop" aria-hidden="true"><i></i></div>';
       record = monitor.querySelector('.p34-record'); loop = monitor.querySelector('.p34-loop'); record.textContent = playing ? WORDS.again : WORDS.record; showLoop(); place();
       life.listen(record, 'click', event => {
@@ -311,7 +313,7 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
     const inside = (r, x, y) => x > r.left && x < r.right && y > r.top && y < r.bottom;
 
     function putMail(x, y) {
-      if (stage === 'kept' || stage === 'done') return;
+      if (!solving()) return;
       const win = windowAt(x, y);
       if (win || y > innerHeight - 40) { fx.shake(mail); void speak(win === chat ? SAY.letter.onFace : SAY.letter.onWindow); return render(); }
       if (!inTime()) { if (!spot) { free = px(x, y); render(); void speak(pool(SAY.letter.today)); shell.hints.fail('letterPost'); } return; }
@@ -321,15 +323,16 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
       if (first) void speak(SAY.letter.posted);
       if (!then()) judge();
     }
-    carry(mail, () => stage !== 'done' && (!spot || inTime()), putMail);
+    carry(mail, () => solving() && (!spot || inTime()), putMail);
     life.listen(mail, 'click', () => {
       if (stage === 'kept') { stage = 'done'; mail.classList.remove('p34-hint-glow'); return void finish(); }
+      if (!solving()) return;
       if (spot && !then()) return void speak(SAY.letter.ruined);
       if (inTime()) { const r = mail.getBoundingClientRect(); putMail(r.left + r.width / 2, r.top + r.height / 2); }
     });
     life.listen(mail, 'keydown', event => {
       const step = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] }[event.key];
-      if (!step || stage === 'kept' || spot && !then()) return;
+      if (!step || !solving() || spot && !then()) return;
       event.preventDefault(); const p = spot || free, x = Math.max(40, Math.min(innerWidth - 40, p.x * innerWidth + step[0])), y = Math.max(30, Math.min(innerHeight - 70, p.y * innerHeight + step[1]));
       if (spot) putMail(x, y); else { free = px(x, y); render(); }
     });
@@ -341,14 +344,14 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
         if (item.at === 'mail') once(`take-${item.id}`, SAY.letter.take[item.id]);
         if (!then()) judge();
       };
-      carry(item.grip, () => stage !== 'kept' && stage !== 'done', (x, y) => { const r = mail.getBoundingClientRect(); stick(inside({ left: r.left - 28, right: r.right + 28, top: r.top - 28, bottom: r.bottom + 28 }, x, y)); });
+      carry(item.grip, solving, (x, y) => { const r = mail.getBoundingClientRect(); stick(inside({ left: r.left - 28, right: r.right + 28, top: r.top - 28, bottom: r.bottom + 28 }, x, y)); });
       life.listen(item.grip, 'p34:lift', () => { item.el.classList.add(item.pseudo ? 'p34-taken-before' : 'p34-taken'); fx.tone(330, .05, 'square'); });
       life.listen(item.grip, 'lostpointercapture', () => render());
       life.listen(item.grip, 'click', event => { if (event.detail === 0) stick(item.at === 'home'); });
     }
 
     function use(item, x, y) {
-      if (stage === 'kept' || stage === 'done') return '';
+      if (!solving()) return '';
       const over = (el, pad) => { const r = el.getBoundingClientRect(); return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad; };
       if (item === 'amber' && over(day, 14)) { iced = true; changed(); return 'dateAmber'; }
       if (!['tape', 'bubble'].includes(item) || !spot || !over(mail, 24)) return '';
@@ -356,8 +359,8 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
       own = item; render(); if (!then()) judge();
       return item === 'tape' ? 'mailTape' : 'mailBubble';
     }
-    life.listen(window, 'resize', render);
     let restored = false;
+    life.listen(window, 'resize', () => { if (!restored) render(); });
     const restore = () => { if (restored) return; restored = true; doc.removeAttribute('data-p34-then'); restores.reverse().forEach(run => run()); };
     life.onCleanup(restore);
     goal('letterPost', { glow: () => record?.isConnected && !playing ? [record] : playing ? [mail] : [day], line: SAY.letter.hintPost });

@@ -1,4 +1,4 @@
-import { SAY } from './p34-desk-script.js?v=20261227-stays';
+import { SAY } from './p34-desk-script.js?v=20261227-desk';
 
 const FACES = ['sulk', 'caught', 'soft', 'mad'];
 

@@ -1,18 +1,18 @@
-import { SAY, CHIPS, CARDS, FILES, SYSTEM, ENDINGS, KEEPSAKES } from './p34-desk-script.js?v=20261227-stays';
-import { readMemory, recordEnding, writeMemory, FLAG, ENDING_BITS } from './p34-desk-memory.js?v=20261227-stays';
-import { createUI } from './p34-desk-ui.js?v=20261227-stays';
-import { createShell } from './p34-desk-shell.js?v=20261227-stays';
-import { createBreakout } from './p34-desk-breakout.js?v=20261227-stays';
-import { createPeel, createBackstage, hostPage, visibleCorner } from './p34-desk-backstage.js?v=20261227-stays';
-import { createEnough } from './p34-desk-enough.js?v=20261227-stays';
-import { createDoor, createLamp } from './p34-desk-door.js?v=20261227-stays';
-import { createLetter } from './p34-desk-letter.js?v=20261227-stays';
-import { createShelf, ownedKeepsakes, KEEP_IDS, V18_AT } from './p34-desk-keep.js?v=20261227-stays';
-import { createV18, readLevel } from './p34-desk-v18.js?v=20261227-stays';
-import { createHer } from './p34-desk-her.js?v=20261227-stays';
-import { createGlass, createUnderside } from './p34-desk-depth.js?v=20261227-stays';
-import { runCommand } from './p34-desk-tty.js?v=20261227-stays';
-import { createFx } from './p34-desk-fx.js?v=20261227-stays';
+import { SAY, CHIPS, CARDS, FILES, SYSTEM, ENDINGS, KEEPSAKES } from './p34-desk-script.js?v=20261227-desk';
+import { readMemory, recordEnding, writeMemory, FLAG, ENDING_BITS } from './p34-desk-memory.js?v=20261227-desk';
+import { createUI } from './p34-desk-ui.js?v=20261227-desk';
+import { createShell } from './p34-desk-shell.js?v=20261227-desk';
+import { createBreakout } from './p34-desk-breakout.js?v=20261227-desk';
+import { createPeel, createBackstage, hostPage, visibleCorner } from './p34-desk-backstage.js?v=20261227-desk';
+import { createEnough } from './p34-desk-enough.js?v=20261227-desk';
+import { createDoor, createLamp } from './p34-desk-door.js?v=20261227-desk';
+import { createLetter } from './p34-desk-letter.js?v=20261227-desk';
+import { createShelf, ownedKeepsakes, KEEP_IDS, V18_AT } from './p34-desk-keep.js?v=20261227-desk';
+import { createV18, readLevel } from './p34-desk-v18.js?v=20261227-desk';
+import { createHer } from './p34-desk-her.js?v=20261227-desk';
+import { createGlass, createUnderside } from './p34-desk-depth.js?v=20261227-desk';
+import { runCommand } from './p34-desk-tty.js?v=20261227-desk';
+import { createFx } from './p34-desk-fx.js?v=20261227-desk';
 
 let styleLink, styleLoad, styleWaiters = 0;
 
@@ -23,6 +23,22 @@ export function cardsFor(flags) {
   return [...CARDS.filter(card => card.flag && flags[card.flag]).slice(0, 7), CARDS.find(card => card.id === 'redPen')];
 }
 
+// Everything a part of the desk listens to or waits for ends with it.
+function createLife(parentAlive) {
+  const controller = new AbortController(), timers = new Set(), frames = new Set(), cleaners = [];
+  let on = true;
+  const life = {
+    signal: controller.signal, alive: () => on && parentAlive(),
+    listen(target, type, fn, options = {}) { target.addEventListener(type, fn, { ...options, signal: controller.signal }); },
+    timeout(fn, ms) { const id = setTimeout(() => { timers.delete(id); if (life.alive()) fn(); }, ms); timers.add(id); return id; },
+    wait(ms) { return new Promise(resolve => life.timeout(resolve, ms)); },
+    raf(fn) { const id = requestAnimationFrame(time => { frames.delete(id); if (life.alive()) fn(time); }); frames.add(id); },
+    onCleanup(fn) { cleaners.push(fn); },
+    end() { if (!on) return; on = false; controller.abort(); timers.forEach(clearTimeout); frames.forEach(cancelAnimationFrame); cleaners.forEach(fn => fn()); },
+  };
+  return life;
+}
+
 export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) {
   if (typeof location === 'undefined' || new URLSearchParams(location.search).get('paper') !== '0617') return () => {};
   if (!isCurrent()) return () => {};
@@ -31,7 +47,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
   if (!styleLoad) {
     styleLink = document.querySelector('link[data-p34-desk-style]') || document.createElement('link');
     if (!styleLink.isConnected) {
-      styleLink.rel = 'stylesheet'; styleLink.href = '/p34-desk.css?v=20261227-stays'; styleLink.dataset.p34DeskStyle = '';
+      styleLink.rel = 'stylesheet'; styleLink.href = '/p34-desk.css?v=20261227-desk'; styleLink.dataset.p34DeskStyle = '';
       styleLoad = new Promise((resolve, reject) => {
         styleLink.onload = resolve; styleLink.onerror = () => reject(new Error('Desk stylesheet failed')); document.head.append(styleLink);
       });
@@ -52,16 +68,13 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
   if (document.querySelector('#p34-desk')) return () => {};
   document.documentElement.dataset.p34 = 'desk';
   const root = document.createElement('div'); root.id = 'p34-desk'; document.body.append(root);
-  const controller = new AbortController(), timers = new Set(), frames = new Set(), cleaners = [];
   let alive = true;
-  const life = {
-    signal: controller.signal, alive: () => alive,
-    listen(target, type, fn, options = {}) { target.addEventListener(type, fn, { ...options, signal: controller.signal }); },
-    timeout(fn, ms) { const id = setTimeout(() => { timers.delete(id); if (alive) fn(); }, ms); timers.add(id); return id; },
-    wait(ms) { return new Promise(resolve => life.timeout(resolve, ms)); },
-    raf(fn) { const id = requestAnimationFrame(time => { frames.delete(id); if (alive) fn(time); }); frames.add(id); },
-    onCleanup(fn) { cleaners.push(fn); },
-  };
+  const life = createLife(() => alive), routes = new Set();
+  // One visit can play every route. Each gets its own life, so nothing of it is left on the desk.
+  let act = life;
+  function endRoute() { routes.forEach(route => route.end()); routes.clear(); act = life; }
+  function begin(keep = false) { if (!keep) endRoute(); act = createLife(life.alive); routes.add(act); return act; }
+  life.onCleanup(endRoute);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fx = createFx(life, root, reduced);
   let memory = readMemory(document.cookie).memory, runBits = 0, phase = 'wake', route = '', game, folder, lock, tty, runner, views, changeLog, curl, peel, backstage, enough, door, lamp, depth, letter, v18;
@@ -77,7 +90,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
   const remember = (el, className) => { if (el && !el.classList.contains(className)) { el.classList.add(className); hostChanges.push(() => el.classList.remove(className)); } };
   function cleanup() {
     if (!alive) return;
-    alive = false; controller.abort(); timers.forEach(clearTimeout); frames.forEach(cancelAnimationFrame); cleaners.forEach(fn => fn());
+    alive = false; life.end();
     hostChanges.reverse().forEach(fn => fn()); root.remove(); style.remove(); if (styleLink === style) styleLink = styleLoad = null; delete document.documentElement.dataset.p34;
     if (window.__p34Desk === debug) delete window.__p34Desk;
   }
@@ -163,7 +176,9 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     shell.hints.clear('pull'); phase = 'screws'; if (!unlocked) { shell.setGoal('screws', '0'); showChips(CHIPS.screws); }
     folder = ui.windowBox('p34-folder', '.drafts/'); her.appear(); life.timeout(() => her.mood('sulk'), 5000);
     fillFolder();
-    if (unlocked) crossroads(false); else life.timeout(showLock, 400);
+    if (unlocked) return crossroads(false);
+    if (owned().length) shelf.show();
+    life.timeout(showLock, 400);
   }
   function fillFolder() {
     const content = folder.querySelector('.p34-content'); content.replaceChildren();
@@ -210,6 +225,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
   }
   function dismissLock(lines) {
     if (!lock) return;
+    memory = { ...memory, flags: memory.flags | (runBits & (FLAG.unscrewed | FLAG.waited | FLAG.killedLock)) }; writeMemory(memory);
     const old = lock; lock = null; showChips([]); shell.hints.clear('screws'); waitVersion++;
     if (!reduced) { old.style.transition = 'transform .45s, opacity .45s'; old.style.transform = `translateY(${innerHeight}px) rotate(18deg)`; }
     life.timeout(() => old.remove(), reduced ? 0 : 450); fx.tone(80, .2, 'square'); void speak(lines).then(crossroads);
@@ -270,7 +286,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     if (!alive || !['crossroads', 'door'].includes(phase)) return;
     door?.stop(); door = null; leaveCrossroads(true); shell.hints.clearAll(); phase = 'backstage'; setRoute('backstage'); setFlag('tore'); shell.setGoal('backstage'); showChips([]);
     if (folder) folder.hidden = true;
-    backstage = createBackstage({ root, life, site, reduced, ui, shell, fx, speak, pool, grudge, showChips,
+    backstage = createBackstage({ root, life: begin(), site, reduced, ui, shell, fx, speak, pool, grudge, showChips,
       onRestore: () => { if (folder) folder.hidden = false; },
       onReveal: () => { peel?.stop(); peel = null; },
       onFinish: () => ending('forgiven'), onEnough: startEnough,
@@ -280,7 +296,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
   function startEnough() {
     if (!alive || phase === 'ending' || phase === 'exile') return;
     phase = 'exile'; setRoute('enough'); backstage?.stop(); backstage = null; door?.stop(); lamp?.retire(); depth?.stop(); leaveCrossroads(); shell.hints.clearAll(); showChips([]);
-    enough = createEnough({ root, life, site, reduced, fx, shell, pool, onEnd() {
+    enough = createEnough({ root, life: begin(true), site, reduced, fx, shell, pool, onEnd() {
       if (!alive || phase !== 'exile') return;
       phase = 'ending'; memory = recordEnding(memory, 'enough', bits()); writeMemory(memory); fold('enough', true);
     } });
@@ -289,9 +305,9 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     if (!alive || phase !== 'crossroads') return;
     // The door comes along; the folder and the corner stay open.
     shell.hints.clearAll(); phase = 'door'; setRoute('door'); shell.setGoal('door'); showChips([]);
-    door = createDoor({ root, life, shell, speak, pool, reduced,
+    door = createDoor({ root, life: begin(), shell, speak, pool, reduced,
       onLamp: held => { if (waiting) ui.hurry(); void speak(held ? [] : SAY.door.approach).then(() => speak(SAY.door.open)).then(() => { if (phase === 'door') startLamp(); }); },
-      onGlass: () => startGlass(), onUnderside: () => startUnderside(),
+      onGlass: () => { if (phase === 'door') startGlass(); }, onUnderside: () => { if (phase === 'door') startUnderside(); },
     });
   }
   function scheduleDoor() {
@@ -306,37 +322,42 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
   function startLamp() {
     if (!alive) return;
     door?.stop(); door = null; leaveCrossroads(); shell.hints.clearAll(); phase = 'lamp'; setRoute('lamp'); shell.setGoal('lamp'); showChips([]);
-    lamp = createLamp({ root, life, reduced, ui, shell, speak, grudge, showChips, setFlag, onFinish: () => ending('lamp'), onEnough: startEnough });
+    lamp = createLamp({ root, life: begin(), reduced, ui, shell, speak, grudge, showChips, setFlag, onFinish: () => ending('lamp'), onEnough: startEnough });
   }
   function startGlass() {
     if (!alive) return;
     door?.stop(); door = null; leaveCrossroads(); shell.hints.clearAll(); phase = 'glass'; setRoute('glass'); shell.setGoal('glass'); showChips([]);
-    depth = createGlass({ root, life, reduced, fx, shell, speak, pool, onFinish: () => ending('glass') });
+    depth = createGlass({ root, life: begin(), reduced, fx, shell, speak, pool, onFinish: () => ending('glass') });
   }
   function startUnderside() {
     if (!alive) return;
     door?.stop(); door = null; leaveCrossroads(); shell.hints.clearAll(); phase = 'underside'; setRoute('underside'); shell.setGoal('underside'); showChips([]);
-    depth = createUnderside({ root, life, site, reduced, fx, shell, speak, pool, onFinish: () => ending('underside') });
+    depth = createUnderside({ root, life: begin(), site, reduced, fx, shell, speak, pool, onFinish: () => ending('underside') });
   }
   function startLetter() {
     if (!alive || !['crossroads', 'door'].includes(phase)) return;
     door?.stop(); door = null; leaveCrossroads(); shell.hints.clearAll(); phase = 'letter'; setRoute('letter'); showChips([]);
     if (folder) folder.hidden = true;
-    letter = createLetter({ root, life, reduced, ui, shell, fx, speak, pool, showChips, site, her, onFinish: () => ending('letter') });
+    letter = createLetter({ root, life: begin(), reduced, ui, shell, fx, speak, pool, showChips, site, her, onFinish: () => ending('letter') });
   }
   function startV18() {
     if (!alive || !['crossroads', 'door'].includes(phase)) return;
     door?.stop(); door = null; leaveCrossroads(); shell.hints.clearAll(); phase = 'v18'; setRoute('v18'); showChips([]);
     if (folder) folder.hidden = true;
     let raw = null; try { raw = localStorage.getItem('p34-v18'); } catch { /* Private browsing: build it again. */ }
-    v18 = createV18({ root, life, reduced, ui, shell, fx, speak, pool, showChips, site, her, owned: owned(), saved: has('release') ? readLevel(raw) : null,
-      onSave: level => { try { localStorage.setItem('p34-v18', JSON.stringify(level)); } catch { /* Same: it lasts as long as this page. */ } },
+    v18 = createV18({ root, life: begin(), reduced, ui, shell, fx, speak, pool, showChips, site, her, owned: owned(), saved: has('release') ? readLevel(raw) : null,
+      onSave: level => {
+        try { localStorage.setItem('p34-v18', JSON.stringify(level)); } catch { /* Same: it lasts as long as this page. */ }
+        // It is out from this moment, whether or not they stay for the rest.
+        memory = { ...memory, endings: memory.endings | ENDING_BITS.release }; writeMemory(memory);
+      },
       onFinish: () => ending('release'),
     });
   }
   function startRunner() {
     if (!['crossroads', 'door'].includes(phase)) return;
     door?.stop(); door = null; shell.hints.clearAll(); leaveCrossroads(); phase = 'runner'; setRoute('brick'); caught = false; shell.setGoal('runner'); showChips([]); void speak(SAY.runner.start);
+    const life = begin();
     runner = document.createElement('button'); runner.className = 'p34-runner'; runner.textContent = 'brick.exe'; root.append(runner);
     let x = innerWidth * .35, y = innerHeight * .36, moving = false, relaxed = false, lastMove = performance.now(), lastHop = 0, start = performance.now(), chase = 0, lastTick = 0, lastFailure = 0;
     let pointerX = innerWidth / 2, pointerY = innerHeight / 2, contactType = '';
@@ -380,8 +401,13 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
   }
   function catchRunner() {
     if (caught) return;
-    caught = true; gameFlags.caughtRunner = true; shell.hints.clear('runner'); runner?.remove(); runner = null;
-    void speak(grudge ? SAY.runner.grudgeCaught : SAY.runner.caught).then(startGame);
+    caught = true; gameFlags.caughtRunner = true;
+    launch(grudge ? SAY.runner.grudgeCaught : SAY.runner.caught);
+  }
+  // From here on the desk belongs to brick.exe, even while she is still talking.
+  function launch(lines, before = () => {}) {
+    phase = 'launching'; door?.stop(); door = null; runner?.remove(); runner = null; endRoute(); leaveCrossroads(); shell.hints.clearAll(); showChips([]);
+    void speak(lines).then(() => { if (phase !== 'launching') return; before(); startGame(); });
   }
   function startGame() {
     if (!alive || phase === 'game') return;
@@ -389,7 +415,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     leaveCrossroads(); shell.hints.clear('runner'); phase = 'game'; setRoute('brick'); shell.setGoal('game', '1'); root.classList.add('p34-playing'); showChips([]);
     const win = ui.windowBox('p34-game', 'brick.exe'); win.querySelector('.p34-content').innerHTML = '<div class="p34-game-field" aria-label="打砖块游戏"></div>';
     win.querySelector('header button').remove();
-    game = createBreakout({ root, win, life, fx, reduced, emit: gameEvent, pencil: () => shell.count() >= 10 });
+    game = createBreakout({ root, win, life: begin(), fx, reduced, emit: gameEvent, pencil: () => shell.count() >= 10 });
     void speak(SAY.game.start);
   }
   function gameEvent(event, value) {
@@ -408,19 +434,19 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
               Object.assign(piece.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); root.append(piece); life.timeout(() => piece.remove(), 900);
             }
           }
-          life.timeout(() => { if (phase === 'game' && game.state().wave === 2 && !pendingAmber) amber(); }, 10000);
+          act.timeout(() => { if (phase === 'game' && game.state().wave === 2 && !pendingAmber) amber(); }, 10000);
         }
       }
       if (value >= 1 - 4 / 60 && !pendingAmber) amber();
       return;
     }
     if (event === 'waveClear') {
-      if (value === 1) { void speak([...SAY.game.w1Clear, ...SAY.game.w2Start]); life.timeout(() => { if (phase === 'game') { game.startWave(2); shell.setGoal('game', '2'); } }, 800); }
+      if (value === 1) { void speak([...SAY.game.w1Clear, ...SAY.game.w2Start]); act.timeout(() => { if (phase === 'game') { game.startWave(2); shell.setGoal('game', '2'); } }, 800); }
       else if (value === 2) { if (!pendingAmber) amber(); }
       else if (value === 3) {
         game.finish(); fx.tone(1046.5, .3, 'triangle'); const win = root.querySelector('#p34-game'); win.classList.add('p34-finished');
         if (!reduced) { const flash = document.createElement('div'); flash.className = 'p34-flash'; root.append(flash); life.timeout(() => flash.remove(), 150); }
-        life.timeout(() => { game.stop(); root.classList.remove('p34-playing'); win.remove(); startTalk(); }, 1000);
+        act.timeout(() => { if (phase !== 'game') return; game.stop(); root.classList.remove('p34-playing'); win.remove(); startTalk(); }, 1000);
       }
       return;
     }
@@ -487,7 +513,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
       }
       lastX = event.clientX;
     });
-    life.listen(window, 'resize', () => { if (pendingAmber && win.classList.contains('p34-sealed-stage')) carveAmber(win); });
+    act.listen(window, 'resize', () => { if (pendingAmber && win.classList.contains('p34-sealed-stage')) carveAmber(win); });
   }
   function polishAmber() {
     if (!pendingAmber || polish >= 3) return;
@@ -517,7 +543,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     for (const el of [root.querySelector('#p34-game'), root.querySelector('#p34-play'), root.querySelector('.p34-amber-veil')]) if (el) el.style.clipPath = '';
   }
   function thaw(viaTty) {
-    if (!pendingAmber) return;
+    if (!pendingAmber || phase !== 'amber') return;
     pendingAmber = false; phase = 'game'; shell.hints.clear('amber'); shell.freezeClock(false); shell.setGoal('game', '3'); showChips([]);
     if (viaTty) { setFlag('freedByTty'); gameFlags.freedByTty = true; } else gameFlags.cracks = true;
     uncarveAmber();
@@ -576,8 +602,9 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
       void speak(grudge ? SAY.promise.grudgeAfter : SAY.promise.after).then(pull); return;
     }
     ui.message(button.textContent, 'player');
-    if (shutdownPending) {
-      shutdownPending = false; showChips([]);
+    const leaving = shutdownPending; shutdownPending = false;
+    if (leaving && ['leave', 'stay'].includes(id)) {
+      showChips([]);
       if (id === 'leave') startTourist();
       else if (id === 'stay') void speak(SAY.tourist.stay).then(() => { if (phase !== 'ending') showChips(shutdownChips); });
       return;
@@ -586,7 +613,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     if (phase === 'lamp' && lamp?.choose(id)) return;
     if (phase === 'letter' && letter?.choose(id)) return;
     if (phase === 'v18' && v18?.choose(id)) return;
-    if (id === 'skip' && phase === 'pull') { showChips([]); void speak(SAY.skip).then(() => { openFolder(); startGame(); }); }
+    if (id === 'skip' && phase === 'pull') launch(SAY.skip, openFolder);
     else if (id === 'beg' && phase === 'pull') {
       void speak(SAY.pull.beg[Math.min(begCount++, 3)]);
       if (begCount === 4) { shell.discover('beg'); void queue.then(openFolder); }
@@ -642,7 +669,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
   function ending(key) {
     if (phase === 'ending') return;
     const first = !has(key);
-    phase = 'ending'; showChips([]); ui.setReply([]); shell.hints.clearAll(); leaveCrossroads(); memory = recordEnding(memory, key, bits()); writeMemory(memory);
+    phase = 'ending'; pendingAmber = shutdownPending = false; shutdownChips = []; showChips([]); ui.setReply([]); shell.hints.clearAll(); leaveCrossroads(); memory = recordEnding(memory, key, bits()); writeMemory(memory);
     if (key === 'forgiven') backstage?.stop();
     if (['forgiven', 'lamp', 'glass', 'underside', 'letter', 'release'].includes(key)) return void settle(key, first);
     if (key === 'sealed') return void speak(SAY.game.sealed).then(() => life.timeout(() => {
@@ -679,11 +706,11 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     if (KEEPSAKES[key]) await shelf.take(KEEPSAKES[key], windows);
     if (!alive) return;
     if (first && KEEPSAKES[key]) await speak(SAY.hub.got[KEEPSAKES[key]]);
-    if (alive) backToHub(first && owned().length === V18_AT);
+    if (alive) backToHub(first && !!KEEPSAKES[key] && owned().length === V18_AT);
   }
   function backToHub(unfinished = false) {
     for (const part of [game, backstage, enough, door, lamp, depth, letter, v18]) part?.stop();
-    game = backstage = enough = door = lamp = depth = letter = v18 = null; runner?.remove(); runner = null;
+    game = backstage = enough = door = lamp = depth = letter = v18 = null; runner?.remove(); runner = null; endRoute(); shelf.release();
     for (const win of root.querySelectorAll('.p34-window')) if (win !== ui.chat && win !== folder && win !== tty) win.remove();
     root.classList.remove('p34-playing', 'p34-polish-glow'); root.querySelector('.p34-amber-veil')?.remove(); shell.freezeClock(false); shell.hints.clearAll(); ui.setReply([]); showChips([]); leaveCrossroads();
     document.querySelectorAll('.p34-page-hit').forEach(el => el.classList.remove('p34-page-hit'));
@@ -788,7 +815,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     if (action === 'locked' && folder && shell.count() < 20) { fx.shake(folder); void speak(pool(SAY.folder.locked)); return true; }
     if (action === 'drafts' && folder) { if (!folder.isConnected) root.append(folder); ui.focus(folder); return true; }
     if (action === 'brick' && folder && !lock && ['crossroads', 'door', 'runner'].includes(phase)) {
-      door?.stop(); door = null; runner?.remove(); void speak(SAY.runner.launched).then(startGame); return true;
+      launch(SAY.runner.launched); return true;
     }
     return false;
   }
@@ -821,7 +848,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
       if (result.effect === 'meltAmber') thaw(true);
       if (result.effect === 'respawnBrick') game?.respawn();
       if (result.effect === 'killPopup' && depth?.dodge()?.killPopup(result.arg)) void speak(pool(SAY.tty.killPopup));
-      if (result.effect === 'launch') { runner?.remove(); void speak(SAY.runner.launched).then(startGame); }
+      if (result.effect === 'launch') launch(SAY.runner.launched);
       if (result.effect === 'still') unlockStill();
       if (result.effect === 'chimes') showChimes();
       if (result.effect === 'shake') { if (!reduced) fx.shake(root); root.querySelector('#p34-game')?._p34Shake?.(); }
@@ -837,7 +864,7 @@ export async function mountDesk({ site = 'home', isCurrent = () => true } = {}) 
     if (target === 'amber') { if (phase === 'game') amber(); return; }
     if (['talk', 'game', 'screws', 'pull', 'runner', 'crossroads', 'backstage', 'ring', 'tap', 'door', 'lamp', 'glass', 'underside', 'enough', 'letter', 'v18'].includes(target)) {
       game?.stop(); game = null; pendingAmber = false; shell.freezeClock(false); shell.hints.clearAll(); runner?.remove(); runner = null;
-      backstage?.stop(); backstage = null; enough?.stop(); enough = null; door?.stop(); door = null; lamp?.stop(); lamp = null; letter?.stop(); letter = null; v18?.stop(); v18 = null; depth?.stop(); depth = null; leaveCrossroads(); if (folder) folder.hidden = false;
+      backstage?.stop(); backstage = null; enough?.stop(); enough = null; door?.stop(); door = null; lamp?.stop(); lamp = null; letter?.stop(); letter = null; v18?.stop(); v18 = null; depth?.stop(); depth = null; endRoute(); leaveCrossroads(); if (folder) folder.hidden = false;
       root.classList.remove('p34-playing', 'p34-polish-glow'); root.querySelector('#p34-game')?.remove(); root.querySelector('.p34-amber-veil')?.remove(); ui.setReply([]); showChips([]);
     }
     if (target === 'talk') startTalk();

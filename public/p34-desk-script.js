@@ -783,6 +783,12 @@ export const SYSTEM = {
     texts: ['检测到异常访问。', '请停止移动。', '光标位置已记录。', '这个区域不对外开放。', '正在关闭门。'],
   },
   enough: { back: '← 返回 sayori.org', fake: '↩ 返回', title: '别再进来了' },
+  // 用终端看程序时看到的几行
+  source: {
+    brick: ['// brick.exe', 'const PADDLE = 84;  // 再宽就没意思了', 'if (combo > 5) say('运气');', 'lose();  // 漏球那个音效是我自己录的'],
+    tty: ['# tty.17', 'echo "别进来"', 'exit 0  # 没用，还是进来了'],
+    v18: ['// v18', 'TODO', 'TODO', 'TODO: 想好了再写'],
+  },
   tty: {
     motd: ['tty.17 — back office', "type 'help' to list commands"],
     readme: ['this is her back office. you were not supposed to find it.', 'try: ls -a'],
@@ -793,6 +799,7 @@ export const SYSTEM = {
     denied: 'permission denied',
     chmodDenied: "chmod: changing permissions of 'do_not_open': 她又改回去了",
     notFound: 'command not found',
+    notChat: '这里只认命令，说话去旁边那个窗口',
     wrongCode: 'unlock: wrong code',
     inspect: {
       chat: 'div#p34-chat.window { position: fixed; border: 2px solid #111; }',

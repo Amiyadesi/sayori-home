@@ -17,6 +17,7 @@ export const SHARED_P34_FILES = [
   'p34-desk-door.js',
   'p34-desk-letter.js',
   'p34-desk-her.js',
+  'p34-desk-body.js',
   'p34-desk-files.js',
   'p34-desk-icons.js',
   'p34-desk-touch.js',

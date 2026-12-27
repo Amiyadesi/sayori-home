@@ -20,7 +20,7 @@ test('her lines never end in a full stop and the cross-world hint is exact', () 
   assert.deepEqual(SAY.enough.lines, ['所以你费劲心思玩到这里，终于就是想看到我这样吗', '你这家伙可真有意思', '既然你这么喜欢玩，那你就玩个够吧！']);
   assert.equal(SAY.talk.chimes, '去那边那个空旷庭院时，照这个顺序敲右边的铜风铃：3 - 1 - 5 - 2');
   assert.equal(new Set(DISCOVERIES.map(item => item.id)).size, 30);
-  assert.equal(new Set(Object.keys(ENDINGS)).size, 12);
+  assert.equal(new Set(Object.keys(ENDINGS)).size, 13);
   for (const card of CARDS) assert.ok(SAY.talk.cards[card.id]);
 });
 
@@ -37,7 +37,7 @@ test('memory validates, round-trips and records bits without mutation', () => {
   assert.equal(recordEnding(fresh, 'retort', 0).grudge, 1);
   assert.equal(recordEnding(fresh, 'enough', 0).grudge, 1);
   assert.equal(addFound(fresh, 8).found, 8); assert.equal(fresh.found, 0);
-  for (const value of ['%zz', 'v2.1.8.seen.0', 'v2.-1.0..0.0.0', 'v2.1.0.seen.0.0.0', 'v2.1.4096..0.0.0', 'v2.1.0..0.1073741824.0', 'v2.1.0..4096.0.0', 'v2.1.0..0.0.2']) {
+  for (const value of ['%zz', 'v2.1.8.seen.0', 'v2.-1.0..0.0.0', 'v2.1.0.seen.0.0.0', 'v2.1.8192..0.0.0', 'v2.1.0..0.1073741824.0', 'v2.1.0..4096.0.0', 'v2.1.0..0.0.2']) {
     const result = readMemory(`p34_desk_v2=${value}`); assert.ok(result.error); assert.deepEqual(result.memory, freshMemory());
   }
   assert.ok(readMemory('p34_desk_v2=broken; p34_desk_v1=v1.1.8.seen.0').error);

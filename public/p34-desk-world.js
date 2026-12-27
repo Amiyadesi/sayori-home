@@ -1,4 +1,4 @@
-import { FILES, SYSTEM } from './p34-desk-script.js?v=20261228-one';
+import { FILES, SYSTEM } from './p34-desk-script.js?v=20261228-two';
 
 // Everything on the desk by name, for the terminal and the keepsakes. A thing is whatever can be seen right now.
 const PIDS = { 'p34-chat': 1, 'p34-maint': 1702, 'p34-game': 1704 };
@@ -34,7 +34,7 @@ export function createWorld({ root, life, site, host, files, day, touch, her, sh
   }
   function find(query) {
     const value = clean(String(query)).toLowerCase().replace(/^%|\/$/g, ''); if (!value) return null; const list = all();
-    if (/^\d+$/.test(value)) return list.find(item => item.pid === Number(value)) || null;
+    const byPid = /^\d+$/.test(value) && list.find(item => item.pid === Number(value)); if (byPid) return byPid;
     return list.find(item => item.names.includes(value) || item.names.includes(`${value}/`)) || list.find(item => item.kind !== 'message' && item.names.some(name => name.length > 2 && value.length > 2 && name.startsWith(value))) || null;
   }
   function describe(item) {

@@ -815,7 +815,7 @@ export const SYSTEM = {
   },
   lamp: { title: '留一盏灯', template: '下次做一个关于 [　] 的游戏', frame: '未命名' },
   notes: { title: '纸条' },
-  file: { words: '我那句话', open: '打开', rename: '改名', remove: '删除', label: '{x}，回车打开，F2 改名，Delete 删除，拖动可以搬走', edit: '改成', save: '写在这里就行，自动存', empty: '（空的）', lock: ['locked by: her', 'reason: 维护中'] },
+  file: { full: '第 {n} 行起写不下了，没存', words: '我那句话', open: '打开', rename: '改名', remove: '删除', label: '{x}，回车打开，F2 改名，Delete 删除，拖动可以搬走', edit: '改成', save: '写在这里就行，自动存', empty: '（空的）', lock: ['locked by: her', 'reason: 维护中'] },
   grip: '拉这里改大小，方向键也行',
   keep: { pencil: '红笔', amber: '琥珀', eraser: '橡皮', ring: '铜圈', lamp: '台灯', glass: '玻璃片', bubble: '气泡', tape: '胶带', empty: '空位', held: '拿着{x}，回车用在选中的东西上，Esc 放回', bye: '桌面给你留着' },
   v18: {

@@ -2,6 +2,8 @@ export function createUI({ root, life, site, reduced, replyLabels, gripLabel, on
   let z = 10;
   function focus(box) { if (box?.isConnected) box.style.zIndex = String(++z); }
   const stuck = box => box.matches('.p34-taped, .p34-iced, .p34-floating');
+  // A game needs room for its paddle.
+  const LEAST = { 'p34-game': [240, 270], 'p34-v18': [240, 210] };
   function shut(box) {
     if (stuck(box)) { box.classList.remove('p34-nudge'); void box.offsetWidth; box.classList.add('p34-nudge'); return false; }
     if (box.id === 'p34-chat') onClose(); else { box.remove(); onWindowClose(box.id, box); }
@@ -13,7 +15,8 @@ export function createUI({ root, life, site, reduced, replyLabels, gripLabel, on
     const grip = box.querySelector('.p34-grip'); let from = null;
     const size = (w, h) => {
       const r = box.getBoundingClientRect(); box.style.left = `${r.left}px`; box.style.top = `${r.top}px`; box.style.right = box.style.bottom = 'auto'; box.dataset.sized = '';
-      box.style.width = `${Math.round(Math.max(96, Math.min(innerWidth - r.left - 4, w)))}px`; box.style.height = `${Math.round(Math.max(60, Math.min(innerHeight - r.top - 44, h)))}px`; box.dispatchEvent(new CustomEvent('p34:sized', { bubbles: true }));
+      const [least, low] = LEAST[box.id] || [96, 60];
+      box.style.width = `${Math.round(Math.max(least, Math.min(innerWidth - r.left - 4, w)))}px`; box.style.height = `${Math.round(Math.max(low, Math.min(innerHeight - r.top - 44, h)))}px`; box.dispatchEvent(new CustomEvent('p34:sized', { bubbles: true }));
     };
     life.listen(grip, 'pointerdown', event => { if (event.button || stuck(box)) return; event.stopPropagation(); focus(box); from = { id: event.pointerId, x: event.clientX, y: event.clientY, w: box.offsetWidth, h: box.offsetHeight }; grip.setPointerCapture(event.pointerId); });
     life.listen(grip, 'pointermove', event => { if (from?.id === event.pointerId) size(from.w + event.clientX - from.x, from.h + event.clientY - from.y); });
@@ -52,7 +55,7 @@ export function createUI({ root, life, site, reduced, replyLabels, gripLabel, on
         box.style.right = 'auto'; box.style.bottom = 'auto';
         // Four quick turns is a shake.
         [e.clientX, e.clientY].forEach((at, i) => { const step = at - far[i]; if (Math.abs(step) < 14) return; const sign = Math.sign(step); if (way[i] && sign !== way[i]) turns.push(performance.now()); way[i] = sign; far[i] = at; });
-        turns = turns.filter(time => performance.now() - time < 1100); if (turns.length >= 4) { turns = []; onShake(box); }
+        turns = turns.filter(time => performance.now() - time < 1700); if (turns.length >= 4) { turns = []; onShake(box); }
       };
       bar.addEventListener('pointermove', move, { signal: life.signal });
       bar.addEventListener('pointerup', () => {

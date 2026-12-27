@@ -1,4 +1,4 @@
-import { SYSTEM } from './p34-desk-script.js?v=20261228-one';
+import { SYSTEM } from './p34-desk-script.js?v=20261228-two';
 
 const words = SYSTEM.file;
 
@@ -81,6 +81,7 @@ export function createIcons({ root, life, ui, fx, reduced, files, touch, onOpen,
     life.listen(el, 'pointerup', event => {
       if (from?.id !== event.pointerId) return; const carried = !!ghost; end(); if (!carried) return;
       const target = under(event.clientX, event.clientY, el);
+      if (!target.window && !target.folder) return void fx.shake(el);
       if (target.window) { onGive(node, target.window); return; }
       if (target.folder.id === '~') { places.set(node.id, { x: event.clientX - 38, y: event.clientY - 24 }); if (node.parent === '~') return render(); }
       if (target.folder.id !== node.parent && !files.move(node, target.folder)) fx.shake(el);

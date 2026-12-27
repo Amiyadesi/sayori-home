@@ -162,7 +162,7 @@ html:has(#p34-desk.p34-leaving) .p34-locked::before, html:has(#p34-desk.p34-leav
 #p34-desk.p34-glass-clear .p34-window, #p34-desk.p34-glass-clear .p34-dodge-popup { background: transparent; box-shadow: none; transition: background .6s, box-shadow .6s; }
 #p34-desk.p34-glass-clear .p34-window > *, #p34-desk.p34-glass-clear .p34-dodge-popup > * { opacity: 0; transition: opacity .6s; }
 #p34-desk .p34-water-veil { position: fixed; inset: 0 0 38px; z-index: 4; pointer-events: none; background: repeating-radial-gradient(ellipse at 30% 15%, #9bf7ed26 0 2px, transparent 4px 32px), linear-gradient(#153f48d9, #062f37ed); background-size: 220% 170%, 100% 100%; animation: p34-water-ripple 9s ease-in-out infinite alternate; }
-#p34-desk.p34-underwater-active .p34-window:not(#p34-chat) { opacity: 0; pointer-events: none; transition: opacity .6s; }
+#p34-desk.p34-underwater-active .p34-window:not(#p34-chat, #p34-tty) { opacity: 0; pointer-events: none; transition: opacity .6s; }
 #p34-desk .p34-bubble-hint { position: absolute; left: 0; top: 0; width: 50px; height: 50px; border-radius: 50%; pointer-events: none; }
 @keyframes p34-water-ripple { from { background-position: 0 0, 0 0; } to { background-position: 80% 55%, 0 0; } }
 #p34-lamp { left: calc(50% - 220px); top: calc(50% - 190px); width: 440px; height: 380px; }
@@ -522,3 +522,6 @@ html:is([data-p34-then], [data-p34-day]) .p34-not-yet { visibility: hidden; }
 #p34-desk .p34-terminal-form { flex: none; flex-wrap: wrap; column-gap: 1ch; align-items: baseline; }
 #p34-desk .p34-terminal-form span { overflow-wrap: anywhere; max-height: 2.9em; overflow: auto; }
 #p34-desk .p34-terminal-form input { flex-basis: 8ch; padding: 0; caret-color: #2de2e6; }
+#p34-desk:has(.p34-dodge) #p34-tty { z-index: 10012 !important; }
+#p34-desk.p34-asking #p34-chat { z-index: 10014 !important; }
+#p34-desk .p34-paper-full { margin: 6px 0 0; padding-top: 6px; border-top: 2px solid #ff2e4d; color: #ff2e4d; font-size: .88em; }

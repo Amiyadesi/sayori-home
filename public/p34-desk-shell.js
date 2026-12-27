@@ -1,5 +1,5 @@
-import { SAY, DISCOVERIES, FILES, SYSTEM } from './p34-desk-script.js?v=20261228-one';
-import { addFound, writeMemory } from './p34-desk-memory.js?v=20261228-one';
+import { SAY, DISCOVERIES, FILES, SYSTEM } from './p34-desk-script.js?v=20261228-two';
+import { addFound, writeMemory } from './p34-desk-memory.js?v=20261228-two';
 
 export function hintTier(elapsedMs, failures, t = [20000, 45000, 80000], f = [3, 6, 9]) {
   let tier = 0;
@@ -81,7 +81,7 @@ export function createShell({ root, life, site, reduced, ui, fx, getMemory, setM
   function setGoal(key, value = '') { goal = key; goalValue = value; refresh(); }
   function updateClock() {
     if (!frozenClock) {
-      const now = new Date(); clock.textContent = `06/17 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const now = new Date(); clock.textContent = `${day.clock()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     }
     life.timeout(updateClock, 1000);
   }

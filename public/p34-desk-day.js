@@ -18,6 +18,7 @@ export function createDay({ root, life, site, fx, onChange }) {
   const june = date => date.getMonth() + 1 === JUNE[0] && date.getDate() === JUNE[1];
   const then = () => holds.size > 0 || !!picked && june(picked);
   const now = () => holds.size ? new Date(new Date().getFullYear(), JUNE[0] - 1, JUNE[1], 12) : picked || new Date();
+  const moving = () => holds.size > 0 || !!picked;
   const text = date => el?.matches('time') ? `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}` : el && el !== clock() ? `${two(date.getMonth() + 1)} / ${two(date.getDate())} · 星期${week[date.getDay()]}` : `${two(date.getMonth() + 1)}/${two(date.getDate())}`;
 
   const visible = node => {
@@ -34,7 +35,7 @@ export function createDay({ root, life, site, fx, onChange }) {
     render(); return el;
   }
   function render() {
-    const date = now(), moved = holds.size > 0 || !!picked, past = then();
+    const date = now(), moved = moving(), past = then();
     doc.toggleAttribute('data-p34-then', past); doc.toggleAttribute('data-p34-day', moved);
     const stamp = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
     // What had not been written yet on that day is not there.
@@ -55,6 +56,9 @@ export function createDay({ root, life, site, fx, onChange }) {
   }
   life.onCleanup(() => { give(); doc.removeAttribute('data-p34-then'); doc.removeAttribute('data-p34-day'); document.querySelectorAll('.p34-not-yet').forEach(row => row.classList.remove('p34-not-yet')); });
   return {
+    // Her clock has stopped on 06/17. It moves only when somebody sets the date.
+    clock: () => { const date = moving() || el === clock() ? now() : new Date(2026, JUNE[0] - 1, JUNE[1]); return `${two(date.getMonth() + 1)}/${two(date.getDate())}`; },
+    iso: () => { const date = now(); return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`; },
     pick, render, then, now, watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
     text: () => { const date = now(); return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} 星期${week[date.getDay()]}`; },
     set(value) { const date = value instanceof Date ? value : parseDay(value); if (!date) return false; picked = date.toDateString() === new Date().toDateString() ? null : date; changed(picked ? 'set' : 'reset'); return true; },

@@ -1,5 +1,5 @@
-import { SAY, SYSTEM } from './p34-desk-script.js?v=20261228-one';
-import { nameClass } from './p34-desk-files.js?v=20261228-one';
+import { SAY, SYSTEM } from './p34-desk-script.js?v=20261228-two';
+import { tooMuch, nameClass } from './p34-desk-files.js?v=20261228-two';
 
 const TTY = SYSTEM.tty;
 const usage = {
@@ -267,8 +267,7 @@ export function createShell({ world }) {
     } else space();
     return lines => {
       if (node && append) lines = node.lines.concat(lines);
-      if (lines.length > 40) fail('file limit: 40 lines');
-      if (lines.some(line => [...line].length > 200)) fail('line limit: 200 characters');
+      const over = tooMuch(lines); if (over) fail(over > 40 ? 'file limit: 40 lines' : `line limit: 200 characters (line ${over})`);
       if (!node) create(dest, { lines });
       else if (files.get(node.id)) files.write(node, lines);
     };

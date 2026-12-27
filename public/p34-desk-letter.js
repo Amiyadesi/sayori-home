@@ -1,4 +1,4 @@
-import { SAY, CHIPS, FILES, SYSTEM } from './p34-desk-script.js?v=20261228-one';
+import { SAY, CHIPS, FILES, SYSTEM } from './p34-desk-script.js?v=20261228-two';
 
 // 06/17 still counts for GRACE ms after the date is let go.
 const TAKE = 7000, GRACE = 250, WORDS = SYSTEM.letter;
@@ -296,7 +296,8 @@ export function createLetter({ root, life, reduced, ui, shell, fx, speak, pool, 
       life.listen(el, 'lostpointercapture', event => { if (from?.id === event.pointerId) release(); });
       life.listen(el, 'click', event => { if (was && event.detail) event.stopImmediatePropagation(); was = false; }, { capture: true });
     }
-    const windowAt = (x, y) => [...root.querySelectorAll('.p34-window')].find(win => { const r = win.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; });
+    // What is really there: a hole in a window is not the window.
+    const windowAt = (x, y) => { for (const el of document.elementsFromPoint(x, y)) { if (el === mail || mail.contains(el) || el.matches('.p34-fix, .p34-day, .p34-strip')) continue; const win = el.closest('.p34-window'); return win && root.contains(win) ? win : undefined; } };
     const inside = (r, x, y) => x > r.left && x < r.right && y > r.top && y < r.bottom;
 
     function putMail(x, y) {

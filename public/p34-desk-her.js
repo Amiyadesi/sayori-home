@@ -1,4 +1,4 @@
-import { SAY } from './p34-desk-script.js?v=20261228-one';
+import { SAY } from './p34-desk-script.js?v=20261228-two';
 
 // She is the chat window. Two boxes in its title bar look at whatever happens, so whatever covers them blinds her.
 export function createHer({ chat, life, reduced, speak, pool, onDark, onLight }) {

@@ -1,4 +1,4 @@
-import { SYSTEM } from './p34-desk-script.js?v=20261228-one';
+import { SYSTEM } from './p34-desk-script.js?v=20261228-two';
 
 // What an eraser, a lamp or a roll of tape does to anything at all. None of these know what the thing is for.
 const HOLE = 30;
@@ -30,7 +30,7 @@ export function createTouch({ root, life, reduced, fx, ui }) {
   const onPage = el => !root.contains(el);
   // The real page gets everything back.
   function keepText(node) { if (!root.contains(node) && !pageText.has(node)) pageText.set(node, node.data); }
-  function keepLook(el) { if (onPage(el) && !pageLook.has(el)) pageLook.set(el, [el.getAttribute('style'), el.getAttribute('class')]); }
+  function keepLook(el) { if (onPage(el) && !pageLook.has(el)) pageLook.set(el, [el.getAttribute('style'), el.hasAttribute('class') ? [...el.classList].filter(name => !name.startsWith('p34-')).join(' ') : null]); }
   life.onCleanup(() => {
     pageText.forEach((data, node) => { node.data = data; });
     pageLook.forEach(([style, klass], el) => { for (const [name, value] of [['style', style], ['class', klass]]) value === null ? el.removeAttribute(name) : el.setAttribute(name, value); });
@@ -38,13 +38,20 @@ export function createTouch({ root, life, reduced, fx, ui }) {
   const mark = (el, name, on = true) => { keepLook(el); el.classList.toggle(name, on); };
   const still = el => !!el.closest('.p34-iced, .p34-taped');
 
+  const strips = new Map();
+  // Tape stays on what it was put on, wherever that goes, until the last strip is off.
   function strip(el, x, y) {
     const tape = document.createElement('button'); tape.type = 'button'; tape.className = 'p34-strip'; tape.setAttribute('aria-label', `撕掉${SYSTEM.keep.tape}`);
-    const inside = root.contains(el) && !el.matches('.p34-file'), r = el.getBoundingClientRect(); inside ? el.append(tape) : root.append(tape);
-    Object.assign(tape.style, inside ? { left: `${x - r.left - 30}px`, top: `${y - r.top - 10}px` } : { position: 'fixed', left: `${x - 30}px`, top: `${y - 10}px` });
-    mark(el, 'p34-taped');
+    const inside = root.contains(el) && !el.matches('.p34-file'), r = el.getBoundingClientRect(), at = [x - r.left - 30, y - r.top - 10]; inside ? el.append(tape) : root.append(tape);
+    if (inside) Object.assign(tape.style, { left: `${at[0]}px`, top: `${at[1]}px` });
+    else {
+      tape.style.position = 'fixed';
+      const follow = () => { if (!tape.isConnected) return; const q = el.getBoundingClientRect(); tape.hidden = !el.isConnected || !q.width; Object.assign(tape.style, { left: `${q.left + at[0]}px`, top: `${q.top + at[1]}px` }); life.raf(follow); };
+      follow();
+    }
+    strips.set(el, (strips.get(el) || 0) + 1); mark(el, 'p34-taped');
     life.listen(tape, 'pointerdown', event => event.stopPropagation());
-    life.listen(tape, 'click', event => { event.stopPropagation(); fx.tone(330, .06, 'square'); tape.remove(); if (!root.querySelector('.p34-strip')) mark(el, 'p34-taped', false); else if (!inside || !el.querySelector('.p34-strip')) mark(el, 'p34-taped', false); });
+    life.listen(tape, 'click', event => { event.stopPropagation(); fx.tone(330, .06, 'square'); tape.remove(); const left = strips.get(el) - 1; strips.set(el, left); if (!left) mark(el, 'p34-taped', false); });
   }
   function freeze(el, { ms = 0, onThaw } = {}) {
     mark(el, 'p34-iced'); knocks.set(el, 0); const content = el.querySelector(':scope > .p34-content'); if (content) content.inert = true;

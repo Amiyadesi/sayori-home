@@ -224,6 +224,8 @@ export function createBreakout({ root, win, life, fx, reduced, emit, pencil = ()
   }
   startWave(1); life.raf(frame);
   return {
+    // Shaken, a few loose ones come off.
+    rattle() { if (frozen || finishing) return; for (const brick of bricks.filter(item => item.hp > 0).sort(() => Math.random() - .5).slice(0, 3)) { if (frozen) break; destroy(brick, brick.x + brick.w / 2, brick.y + 8); } },
     use, startWave, shrink() { paddle.width = 50; }, eraser() { eraser = true; eraserX = 23; eraserDir = 1; }, wall() { openWall = true; win.classList.add('p34-wall-off'); },
     freeze() { frozen = true; }, polish(level) { polish = level; if (level) particles.forEach(p => { p.color = '#ffb300'; }); }, thaw() { polish = 0; win.classList.remove('p34-wall-off'); startWave(3); }, finish() { finishing = true; canvas.classList.add('p34-play-dim'); },
     respawn() { lostAt = 0; resetBall(wave === 3 ? 380 : 340); },

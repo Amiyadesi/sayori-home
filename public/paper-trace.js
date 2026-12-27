@@ -1,6 +1,6 @@
 if (new URLSearchParams(location.search).get('paper') === '0617') {
   try {
-    const { initPaperMaterial } = await import('./paper-material.js?v=20261227-lift');
+    const { initPaperMaterial } = await import('./paper-material.js?v=20261228-one');
     await initPaperMaterial();
     window.addEventListener('pageshow', event => { if (event.persisted && !document.querySelector('#p34-desk')) void initPaperMaterial(); });
   } catch (error) {

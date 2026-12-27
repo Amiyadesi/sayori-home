@@ -1,4 +1,4 @@
-import { mountDesk } from './p34-desk.js?v=20261227-lift';
+import { mountDesk } from './p34-desk.js?v=20261228-one';
 let watchingHistory = false;
 let generation = 0, mounted;
 

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SAY, DISCOVERIES, CARDS, ENDINGS, FILES, SYSTEM } from '../public/p34-desk-script.js';
 import { freshMemory, readMemory, serializeMemory, cookieDomain, recordEnding, addFound, FLAG } from '../public/p34-desk-memory.js';
-import { runCommand } from '../public/p34-desk-tty.js';
 import { cardsFor, mountDesk } from '../public/p34-desk.js';
 import { distance, firstColumn, halfYearLater, heldSpans, replay } from '../public/p34-desk-letter.js';
 import { hintTier, parseRun } from '../public/p34-desk-shell.js';
@@ -74,36 +73,6 @@ test('a take replays the cursor and the moments it held the lid', () => {
   assert.ok(Math.abs(distance(take) - 1.29) < .001);
 });
 
-test('terminal commands respect phase and keep secrets virtual', () => {
-  const ctx = { cwd: '~', phase: 'pull', lockPid: false, amberPid: false, gamePid: false, folderOpen: false, endings: [] };
-  assert.match(runCommand('ls -a', ctx).lines[0].text, /\.chimes\.key/);
-  assert.doesNotMatch(runCommand('ls', ctx).lines[0].text, /\.drafts|\.chimes\.key/);
-  assert.match(runCommand('ls missing', ctx).lines[0].text, /No such file/);
-  const key = runCommand('cat .chimes.key', ctx); assert.equal(key.effect, 'chimes'); assert.match(key.lines[0].text, /3 - 1 - 5 - 2/);
-  assert.equal(runCommand('unlock 0617-still', ctx).effect, 'still');
-  assert.equal(runCommand('kill 1702', ctx).effect, undefined);
-  assert.equal(runCommand('kill 1702', { ...ctx, lockPid: true }).effect, 'killLock');
-  assert.equal(runCommand('chmod +w brick.exe', ctx).effect, undefined);
-  assert.equal(runCommand('chmod +w brick.exe', { ...ctx, amberPid: true }).effect, 'meltAmber');
-  assert.equal(runCommand('kill 1704', { ...ctx, gamePid: true }).effect, 'respawnBrick');
-  assert.equal(runCommand('run brick.exe', { ...ctx, folderOpen: true, phase: 'crossroads' }).effect, 'launch');
-  assert.equal(runCommand('run brick.exe', { ...ctx, folderOpen: true, phase: 'amber' }).effect, undefined);
-  assert.equal(runCommand('kill 2101', { ...ctx, phase: 'glass', popupPids: ['2101'] }).effect, 'killPopup');
-  assert.equal(runCommand('kill 2101', { ...ctx, phase: 'glass', popupPids: [2101] }).arg, '2101');
-  assert.match(runCommand('ps', { ...ctx, phase: 'glass', popupPids: [2101, 2110] }).lines.map(row => row.text).join('\n'), /2101 popup[\s\S]*2110 popup/);
-  assert.match(runCommand('kill 2102', { ...ctx, phase: 'glass', popupPids: [2101] }).lines[0].text, /No such process/);
-  assert.equal(runCommand('kill 2101', { ...ctx, popupPids: ['2101'] }).effect, undefined);
-  for (const [command, id] of [['sudo x', 'sudo'], ['rm -rf x', 'rmrf'], ['kill 1', 'killHer'], ['flip', 'flip']]) {
-    assert.equal(runCommand(command, ctx).discover, id);
-    const bit = 2 ** DISCOVERIES.findIndex(item => item.id === id);
-    assert.deepEqual(runCommand(command, { ...ctx, found: bit }).her, SAY.tty[id]);
-  }
-  assert.match(runCommand('cat do_not_open/v9', ctx).lines[0].text, /permission denied/);
-  assert.deepEqual(runCommand('cat do_not_open/v9', { ...ctx, foundCount: 20 }).lines.map(row => row.text), SAY.oldVersions);
-  assert.ok(runCommand('rm -rf x', ctx).retype);
-  assert.match(runCommand('nonsense', ctx).lines[0].text, /command not found/);
-});
-
 test('hint tiers advance in order by time or failure count', () => {
   assert.equal(hintTier(0, 0), 0); assert.equal(hintTier(20000, 0), 1); assert.equal(hintTier(45000, 0), 2); assert.equal(hintTier(80000, 0), 3);
   assert.equal(hintTier(0, 3), 1); assert.equal(hintTier(0, 6), 2); assert.equal(hintTier(0, 9), 3);
@@ -116,13 +85,11 @@ test('cards only include earned flags, with red pen last and at most eight', () 
   assert.equal(cardsFor({}).at(-1).id, 'redPen');
 });
 
-test('run dialog recognises supported commands only', () => {
+test('the run box keeps only the codes to itself', () => {
   assert.equal(parseRun(' 0617-still '), 'still');
   assert.equal(parseRun('3 - 1 - 5 - 2'), 'chimes');
-  assert.equal(parseRun('brick.exe'), 'brick');
-  for (const path of ['.drafts', '.drafts/', '~/.drafts', 'cd .drafts', 'open ~/.drafts/', 'Drafts']) assert.equal(parseRun(path), 'drafts', path);
-  assert.equal(parseRun('.drafts/unsent.txt'), 'letter');
-  assert.equal(parseRun('do_not_open/'), 'locked');
+  // Names go to the same shell as the terminal.
+  assert.equal(parseRun('brick.exe'), '');
   assert.equal(parseRun('toString'), '');
 });
 

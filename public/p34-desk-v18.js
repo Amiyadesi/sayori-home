@@ -1,5 +1,5 @@
-import { SAY, CHIPS, FILES, SYSTEM, KEEPSAKES } from './p34-desk-script.js?v=20261227-lift';
-import { keepIcon } from './p34-desk-keep.js?v=20261227-lift';
+import { SAY, CHIPS, FILES, SYSTEM, KEEPSAKES } from './p34-desk-script.js?v=20261228-one';
+import { keepIcon } from './p34-desk-keep.js?v=20261228-one';
 
 // One board on every screen. Only the save file uses fractions.
 const W = 560, H = 360, B = 24, R = 6, LIMIT = 14, TOP = H * .72 - B;
@@ -251,7 +251,7 @@ export function createV18({ root, life, reduced, ui, shell, fx, speak, pool, sho
   }
   function followPage() {
     if (stage !== 'build') return;
-    const covers = [...root.querySelectorAll('.p34-window, .p34-her-peek, .p34-taskbar')].map(w => w.getBoundingClientRect());
+    const covers = [...root.querySelectorAll('.p34-window, .p34-taskbar')].map(w => w.getBoundingClientRect());
     for (const { el, grip } of sources) {
       const r = el.getBoundingClientRect();
       const left = Math.max(0, r.left), right = Math.min(innerWidth, r.right), top = Math.max(0, r.top), bottom = Math.min(innerHeight, r.bottom);
@@ -631,9 +631,8 @@ export function createV18({ root, life, reduced, ui, shell, fx, speak, pool, sho
     if (!alive()) return;
     win = ui.windowBox('p34-v18', saved ? title(saved.name) : words.title);
     const close = win.querySelector('header button');
-    if (saved) life.listen(close, 'click', stop); else close.remove();
     status = node(win.querySelector('header'), 'output', 'p34-v18-score');
-    if (saved) close.before(status);
+    close.before(status);
     field = win.querySelector('.p34-content'); field.classList.add('p34-v18-field'); field.tabIndex = 0;
     field.setAttribute('aria-label', words.field);
     ball = node(field, 'i', 'p34-v18-ball');

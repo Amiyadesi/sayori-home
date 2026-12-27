@@ -1281,7 +1281,7 @@
 
 	renderPage();
 	if (new URLSearchParams(window.location.search).get("paper") === "0617") {
-		import("/paper-material.js?v=20261227-lift").then(({ initPaperMaterial }) => {
+		import("/paper-material.js?v=20261228-one").then(({ initPaperMaterial }) => {
 			initPaperMaterial();
 		}).catch(error => console.error("Abnormal page unavailable", error));
 	}

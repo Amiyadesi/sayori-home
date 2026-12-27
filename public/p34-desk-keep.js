@@ -1,5 +1,5 @@
-import { SAY, KEEPSAKES, SYSTEM } from './p34-desk-script.js?v=20261227-lift';
-import { ENDING_BITS } from './p34-desk-memory.js?v=20261227-lift';
+import { SAY, KEEPSAKES, SYSTEM } from './p34-desk-script.js?v=20261228-one';
+import { ENDING_BITS } from './p34-desk-memory.js?v=20261228-one';
 
 export const KEEP_IDS = Object.values(KEEPSAKES);
 export const V18_AT = 4;

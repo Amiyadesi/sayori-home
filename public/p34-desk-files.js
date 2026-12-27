@@ -1,4 +1,4 @@
-import { FILES, SAY, SYSTEM, ENDINGS } from './p34-desk-script.js?v=0';
+import { FILES, SAY, SYSTEM, ENDINGS } from './p34-desk-script.js?v=20261228-one';
 
 // What is in the folders. The icons, the terminal and the open windows all show this one list.
 export const ext = name => /\.([^./]+)$/.exec(name)?.[1].toLowerCase() || '';
@@ -26,7 +26,7 @@ export function createFiles(seed) {
     return node;
   }
   const valid = name => name.trim() === name && name.length > 0 && [...name].length <= 24 && !/[/\\]/.test(name) && !['.', '..', '~'].includes(name);
-  const within = (node, folder) => { for (let at = node; at; at = get(at.parent)) if (at === folder) return true; return false; };
+  const within = (node, folder) => { for (let at = node; at; at = at.parent && get(at.parent)) if (at === folder) return true; return false; };
 
   return {
     root, get, children, path, find, valid, within,
@@ -37,10 +37,11 @@ export function createFiles(seed) {
       if (node.opens && now === node.was) return node.opens;
       return now === 'program' ? 'legs' : now === 'lock' ? 'lock' : 'text';
     },
-    create(parent, name, { lines = [], folder = false } = {}) {
+    // `quiet` is for what she puts there herself.
+    create(parent, name, { lines = [], folder = false, id = `new-${++serial}`, opens, quiet = false } = {}) {
       if (!valid(name) || named(parent, name)) return null;
-      const node = { id: `new-${++serial}`, name, parent: parent.id, lines, folder, was: nameClass(name), run: false, held: false };
-      nodes.push(node); changed('create', node); return node;
+      const node = { id, name, parent: parent.id, lines, folder, opens, was: nameClass(name), run: false, held: false };
+      nodes.push(node); if (!quiet) changed('create', node); return node;
     },
     write(node, lines) { const before = node.lines; node.lines = lines; changed('write', node, before); },
     rename(node, name) {
@@ -56,12 +57,19 @@ export function createFiles(seed) {
       const twin = { ...node, id: `new-${++serial}`, name, parent: folder.id, lines: [...node.lines] };
       nodes.push(twin); changed('create', twin); return twin;
     },
+    discard(id) { nodes = nodes.filter(item => item.id !== id); },
+    // Everything that went with it is what restore() takes.
     remove(node) {
-      for (const child of children(node)) this.remove(child);
-      nodes = nodes.filter(item => item !== node); changed('remove', node, node.parent);
+      const gone = nodes.filter(item => within(item, node));
+      nodes = nodes.filter(item => !gone.includes(item)); changed('remove', node, gone); return gone;
     },
     // She keeps copies of everything she made.
-    restore(node) { if (nodes.includes(node)) return; if (named(get(node.parent) || root, node.name)) node.name = `${node.name}.bak`; nodes.push(node); changed('restore', node); },
+    restore(gone) {
+      const [node] = gone; if (nodes.includes(node)) return;
+      if (!get(node.parent)) node.parent = '~';
+      if (named(get(node.parent), node.name)) node.name = `${node.name}.bak`;
+      nodes.push(...gone); changed('restore', node);
+    },
     setRun(node, on) { node.run = on; changed('mode', node); },
     watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
   };

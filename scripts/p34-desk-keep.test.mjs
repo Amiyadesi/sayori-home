@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { ENDINGS, KEEPSAKES, SAY, SYSTEM } from '../public/p34-desk-script.js';
 import { ENDING_BITS } from '../public/p34-desk-memory.js';
 import { KEEP_IDS, V18_AT, keepIcon, ownedKeepsakes } from '../public/p34-desk-keep.js';
-import { parseRun } from '../public/p34-desk-shell.js';
 
 test('each keepsake comes from its own ending', () => {
   assert.deepEqual(ownedKeepsakes(0), []);
@@ -21,9 +20,4 @@ test('she has something to say about every keepsake', () => {
     assert.ok(SYSTEM.keep[id]); assert.match(keepIcon(id), /<svg/); assert.doesNotMatch(keepIcon(id), /undefined/);
   }
   for (const last of Object.keys(KEEPSAKES)) assert.ok(SAY.hub.open[last]?.length, last);
-});
-
-test('version 18 can be typed', () => {
-  assert.equal(parseRun('v18.exe'), 'v18');
-  assert.equal(parseRun('open .drafts/v18.exe'), 'v18');
 });

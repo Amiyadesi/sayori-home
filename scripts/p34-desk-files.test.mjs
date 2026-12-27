@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FILES, SAY } from '../public/p34-desk-script.js';
+import { deskFiles, saysNo } from '../public/p34-desk-files.js';
+import { parseDay } from '../public/p34-desk-day.js';
+
+test('a name decides how a file opens, and the old name brings the old file back', () => {
+  const files = deskFiles({ v18: true }), drafts = files.find('.drafts'), letter = files.find('.drafts/unsent.txt'), brick = files.find('brick.exe', drafts);
+  assert.equal(files.opens(letter), 'letter');
+  files.rename(letter, 'unsent.exe'); assert.equal(files.opens(letter), 'legs');
+  files.rename(letter, 'hello.md'); assert.equal(files.opens(letter), 'letter');
+  files.rename(brick, 'brick.txt'); assert.equal(files.opens(brick), 'text');
+  files.setRun(brick, true); assert.equal(files.opens(brick), 'brick'); files.setRun(brick, false);
+  files.rename(brick, 'brick.exe'); assert.equal(files.opens(brick), 'brick');
+  assert.ok(saysNo('do_not_open')); assert.ok(saysNo('别打开')); assert.ok(!saysNo('do_open'));
+});
+
+test('folders keep what is in them through moves, deletion and return', () => {
+  const files = deskFiles(), drafts = files.find('.drafts'), inner = files.find('do_not_open', drafts);
+  assert.equal(files.move(drafts, inner), false);
+  assert.ok(files.move(inner, files.root)); assert.equal(files.path(inner), '~/do_not_open');
+  const gone = files.remove(drafts); assert.ok(gone.length > 5);
+  assert.ok(files.create(files.root, '.drafts')); files.restore(gone);
+  assert.equal(drafts.name, '.drafts.bak'); assert.equal(files.find('.drafts.bak/unsent.txt').lines[0], FILES.letter);
+  assert.equal(files.create(files.root, 'a/b'), null); assert.equal(files.create(files.root, 'readme.txt'), null);
+});
+
+test('the date can be written the way people write it', () => {
+  const at = new Date(2026, 11, 27);
+  for (const text of ['0617', '06/17', '6-17', '2026-06-17', '6月17日', '2026年6月17日', '20260617']) { const day = parseDay(text, at); assert.ok(day && day.getMonth() === 5 && day.getDate() === 17, text); }
+  for (const text of ['', '13/40', '0230', 'tomorrow', '1-1-1-1']) assert.equal(parseDay(text, at), null, text);
+});
+
+test('she has lines for everything that can happen to a file', () => {
+  for (const key of ['rename', 'renameExe', 'renameText', 'renameYes', 'renameLock', 'remove', 'removeFolder', 'removeYours', 'restore', 'create', 'write', 'writeMine', 'move', 'give', 'held', 'spill', 'shake', 'shakeChat', 'shakeLock', 'big', 'small', 'close', 'leave', 'busy', 'dark', 'back', 'caught', 'style', 'styleMe', 'past', 'future', 'today', 'june', 'covered', 'legs', 'unmute']) assert.ok(SAY.react[key]?.length, key);
+});

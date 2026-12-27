@@ -785,7 +785,7 @@ export const SYSTEM = {
   enough: { back: '← 返回 sayori.org', fake: '↩ 返回', title: '别再进来了' },
   // 用终端看程序时看到的几行
   source: {
-    brick: ['// brick.exe', 'const PADDLE = 84;  // 再宽就没意思了', 'if (combo > 5) say('运气');', 'lose();  // 漏球那个音效是我自己录的'],
+    brick: ['// brick.exe', 'const PADDLE = 84;  // 再宽就没意思了', 'if (combo > 5) say("运气");', 'lose();  // 漏球那个音效是我自己录的'],
     tty: ['# tty.17', 'echo "别进来"', 'exit 0  # 没用，还是进来了'],
     v18: ['// v18', 'TODO', 'TODO', 'TODO: 想好了再写'],
   },

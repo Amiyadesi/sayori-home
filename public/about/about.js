@@ -256,7 +256,7 @@
 		}
 		updateFootLink();
 		if (altered) {
-			const {initPaperMaterial} = await import('/paper-material.js?v=20261227-desk');
+			const {initPaperMaterial} = await import('/paper-material.js?v=20261227-lift');
 			initPaperMaterial();
 		}
 		window.SayoriI18n?.ready?.();

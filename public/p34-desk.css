@@ -453,7 +453,9 @@ html[data-tod=night] #p34-desk .p34-keep-empty svg *, html[data-tod=late] #p34-d
   #p34-desk:has(.p34-v18-beside) .p34-her-peek, #p34-desk:has(#p34-v18) #p34-chat:has(.p34-reply:not(:empty)) .p34-her-peek { display: none; }
 }
 @media (max-width: 640px) and (orientation: portrait) {
-  #p34-v18 { left: 12px; width: calc(100vw - 24px); top: 20vh; }
+  #p34-v18 { left: 12px; width: calc(100vw - 24px); top: 30vh; }
+  #p34-desk:has(#p34-v18[data-mode="build"]) #p34-chat { height: 30vh; }
+  #p34-desk.p34-in-route:has(#p34-v18[data-mode="build"]) .p34-shelf { bottom: calc(30vh + 52px); }
   #p34-v18 .p34-v18-field { height: calc(40dvh - 96px); }
   #p34-v18[data-mode="play"] { top: 12px; }
   #p34-v18[data-mode="play"] .p34-v18-field { height: min(360px, 60dvh - 200px); }

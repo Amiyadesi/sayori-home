@@ -1,5 +1,5 @@
-import { SAY, CHIPS, FILES, SYSTEM, KEEPSAKES } from './p34-desk-script.js?v=20261227-desk';
-import { keepIcon } from './p34-desk-keep.js?v=20261227-desk';
+import { SAY, CHIPS, FILES, SYSTEM, KEEPSAKES } from './p34-desk-script.js?v=20261227-lift';
+import { keepIcon } from './p34-desk-keep.js?v=20261227-lift';
 
 // One board on every screen. Only the save file uses fractions.
 const W = 560, H = 360, B = 24, R = 6, LIMIT = 14, TOP = H * .72 - B;
@@ -234,8 +234,14 @@ export function createV18({ root, life, reduced, ui, shell, fx, speak, pool, sho
     const selector = site === 'home'
       ? '.entries .entry, .date-main, .page-title .title-text, .sticky-note, .music-btn, .side-note, .hairclip, .tape-1'
       : '.desk-nav a, .desk-quick-links a, article h2 a, h1, time, .desk-avatar';
-    for (const el of document.querySelectorAll(selector)) {
-      if (root.contains(el) || sources.some(s => s.el === el)) continue;
+    // First the things with a shape of their own, then whatever else can be read on this screen.
+    const readable = [...document.querySelectorAll('body :is(a, button, summary, h1, h2, h3, h4, p, li, time, label, figcaption, td, div, span, img)')].filter(el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 8 && r.height > 8 && r.height < innerHeight * .6 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
+        && (el.matches('button, img') || [...el.childNodes].some(child => child.nodeType === 3 && child.data.trim())) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    });
+    for (const el of [...document.querySelectorAll(selector), ...readable]) {
+      if (root.contains(el) || sources.some(s => s.el.contains(el) || el.contains(s.el))) continue;
       const t = pageText(el);
       if (!t) continue;
       const grip = node(root, 'button', 'p34-v18-lift');
@@ -392,7 +398,7 @@ export function createV18({ root, life, reduced, ui, shell, fx, speak, pool, sho
     game.small = 46 * W / field.clientWidth;
   }
   function controls() {
-    life.listen(window, 'resize', fit);
+    life.listen(window, 'resize', () => { fit(); if (stage === 'build') findSources(); });
     const pointer = event => {
       if (stage !== 'play' || !event.isPrimary) return;
       if (event.type === 'pointerdown') {

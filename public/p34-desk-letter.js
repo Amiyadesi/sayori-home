@@ -1,4 +1,4 @@
-import { SAY, CHIPS, FILES, SYSTEM } from './p34-desk-script.js?v=20261227-desk';
+import { SAY, CHIPS, FILES, SYSTEM } from './p34-desk-script.js?v=20261227-lift';
 
 // 06/17 still counts for GRACE ms after the date is let go.
 const TAKE = 7000, GRACE = 250, WORDS = SYSTEM.letter;

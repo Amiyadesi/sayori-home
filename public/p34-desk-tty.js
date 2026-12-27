@@ -1,4 +1,4 @@
-import { SAY, SYSTEM, FILES, DISCOVERIES, ENDINGS } from './p34-desk-script.js?v=20261227-desk';
+import { SAY, SYSTEM, FILES, DISCOVERIES, ENDINGS } from './p34-desk-script.js?v=20261227-lift';
 
 export function runCommand(line, ctx) {
   const words = line.trim().split(/\s+/);

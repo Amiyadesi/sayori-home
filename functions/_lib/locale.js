@@ -7,6 +7,27 @@ export function localeFromCountry(country) {
 	return "en";
 }
 
+// The first Chinese or English language the browser asks for, in its order of preference.
+export function localeFromLanguages(header) {
+	const wanted = String(header || "")
+		.split(",")
+		.map((part) => {
+			const [tag, ...params] = part.trim().toLowerCase().split(";");
+			const q = params.map((param) => param.trim()).find((param) => param.startsWith("q="));
+			return { tag, q: q ? Number(q.slice(2)) : 1 };
+		})
+		.filter((entry) => entry.q > 0)
+		.sort((left, right) => right.q - left.q);
+	for (const { tag } of wanted) {
+		const [language, ...rest] = tag.split("-");
+		if (language === "en") return "en";
+		if (language !== "zh") continue;
+		if (rest.includes("hans")) return "zh-Hans";
+		return rest.some((part) => ["hant", "tw", "hk", "mo"].includes(part)) ? "zh-Hant" : "zh-Hans";
+	}
+	return null;
+}
+
 export function readCookie(request, name) {
 	const cookie = request.headers.get("cookie") || "";
 	for (const part of cookie.split(";")) {
@@ -32,6 +53,8 @@ export function requestLocale(request) {
 	if (LOCALES.has(manual)) return { locale: manual, setCookie: null };
 	const automatic = readCookie(request, "sayori_locale_auto");
 	if (LOCALES.has(automatic)) return { locale: automatic, setCookie: null };
-	const locale = localeFromCountry(request.cf?.country || request.headers.get("cf-ipcountry"));
+	const locale =
+		localeFromLanguages(request.headers.get("accept-language")) ||
+		localeFromCountry(request.cf?.country || request.headers.get("cf-ipcountry"));
 	return { locale, setCookie: localeCookie(locale) };
 }
